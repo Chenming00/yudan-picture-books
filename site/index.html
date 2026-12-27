@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5ed">
+  <meta name="description" content="鱼蛋绘本馆，收藏鱼蛋用 AI 创作的绘本。">
+  <title>鱼蛋绘本馆</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar" id="top">
+    <div class="shell topbar-inner">
+      <a class="brand" href="/" aria-label="鱼蛋绘本馆首页"><span class="brand-mark" aria-hidden="true">✦</span>鱼蛋绘本馆</a>
+      <nav aria-label="主导航"><a href="#library">绘本书架</a></nav>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span aria-hidden="true">✦</span> YUDAN PICTURE BOOKS</p>
+        <h1 id="hero-title">鱼蛋绘本馆<span>。</span></h1>
+        <p class="intro">收藏鱼蛋用 AI 创作的绘本。<br>想读的时候，随时翻开一页。</p>
+        <a class="primary" href="#library">逛逛书架 <span aria-hidden="true">↘</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <span class="star star-one">✦</span><span class="star star-two">✧</span><span class="star star-three">✦</span>
+        <span class="star star-four">✧</span><span class="star star-five">✦</span>
+        <div class="book-art">
+          <div class="book-page left"><i></i><i></i><i></i></div>
+          <div class="book-page right"><i></i><i></i><i></i></div>
+          <div class="bookmark"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="library" id="library" aria-labelledby="library-title">
+      <div class="library-heading">
+        <div>
+          <p class="eyebrow section-eyebrow">THE BOOKSHELF</p>
+          <h2 id="library-title">绘本书架</h2>
+        </div>
+        <div class="controls" id="controls" hidden>
+          <label for="query" class="sr-only">搜索绘本</label>
+          <input id="query" type="search" placeholder="搜索绘本标题或主题">
+          <label for="category" class="sr-only">主题</label>
+          <select id="category"><option value="">全部主题</option></select>
+        </div>
+      </div>
+      <p id="result-count" class="sr-only" role="status"></p>
+      <div id="book-list" class="book-list"></div>
+      <div id="empty-state" class="empty">
+        <span class="empty-icon" aria-hidden="true">✧</span>
+        <h3 id="empty-title">书架等着第一本绘本</h3>
+        <p id="empty-description">鱼蛋的新故事发布后，就会出现在这里。</p>
+      </div>
+    </section>
+  </main>
+  <footer class="shell footer"><a class="brand" href="#top"><span class="footer-mark" aria-hidden="true">✦</span>鱼蛋绘本馆</a><a id="source-link" hidden>GitHub ↗</a></footer>
+</body>
+</html>
