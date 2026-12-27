@@ -1,0 +1,85 @@
+const book = document.querySelector('h1').textContent;
+const descriptions = JSON.parse(document.querySelector('main').dataset.descriptions);
+const page = document.querySelector('.reader-page');
+const errorMessage = document.querySelector('.load-error');
+const progress = document.querySelector('#progress');
+const counter = document.querySelector('output');
+const previous = document.querySelector('[rel="prev"]');
+const next = document.querySelector('[rel="next"]');
+const total = descriptions.length;
+let current = Number(progress.defaultValue);
+
+function updateProgress() {
+  progress.valueAsNumber = current;
+  progress.setAttribute('aria-valuetext', '第 ' + current + ' 页，共 ' + total + ' 页');
+  progress.style.setProperty('--position', (current - 1) / Math.max(1, total - 1) * 100 + '%');
+  counter.value = current + ' / ' + total;
+}
+
+function setLink(link, number) {
+  if (number < 1 || number > total) {
+    link.removeAttribute('href');
+    link.setAttribute('aria-disabled', 'true');
+  } else {
+    link.href = '?page=' + number;
+    link.removeAttribute('aria-disabled');
+  }
+}
+
+function turn(number) {
+  if (number < 1 || number > total || number === current) return;
+  current = number;
+  history.replaceState(null, '', '?page=' + current);
+  document.title = book + ' · 第 ' + current + ' 页 · 鱼蛋绘本馆';
+  errorMessage.hidden = true;
+  page.hidden = false;
+  page.alt = descriptions[current - 1];
+  page.src = new URL(String(current), page.src).href;
+  setLink(previous, current - 1);
+  setLink(next, current + 1);
+  updateProgress();
+}
+
+function showError() {
+  page.hidden = true;
+  errorMessage.hidden = false;
+}
+
+page.addEventListener('error', showError);
+if (page.complete && !page.naturalWidth) showError();
+
+updateProgress();
+progress.hidden = total < 2;
+progress.addEventListener('input', () => turn(progress.valueAsNumber));
+
+for (const link of [previous, next]) {
+  link.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    turn(current + (link === previous ? -1 : 1));
+  });
+}
+
+document.addEventListener('keydown', event => {
+  if (event.target === progress || event.defaultPrevented || event.altKey || event.ctrlKey ||
+      event.metaKey || event.shiftKey) return;
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  turn(current + (event.key === 'ArrowLeft' ? -1 : 1));
+});
+
+let touchStart;
+page.addEventListener('pointerdown', event => {
+  if (event.pointerType !== 'touch') return;
+  touchStart = event.isPrimary ? event : null;
+});
+page.addEventListener('pointercancel', () => { touchStart = null; });
+page.addEventListener('pointerup', event => {
+  if (touchStart?.pointerId !== event.pointerId) return;
+  const dx = event.clientX - touchStart.clientX;
+  const dy = event.clientY - touchStart.clientY;
+  touchStart = null;
+  if (Math.abs(dx) >= 44 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    turn(current + (dx < 0 ? 1 : -1));
+  }
+});

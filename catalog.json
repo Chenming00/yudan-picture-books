@@ -4,11 +4,16 @@
     {
       "id": "penguin-and-the-red-ball",
       "title": "小企鹅和红球",
-      "description": "红球咕噜咕噜滚走了，小企鹅能找到它吗？写给 5 月龄宝宝的黑白红共读绘本，12 页，20 × 20 厘米。",
+      "description": "红球咕噜咕噜滚走了，小企鹅能找到它吗？",
+      "titleAccent": "红球",
+      "readingTip": "读到「咕噜，咕噜」时，用手指跟着红球慢慢移动。翻到小企鹅探出头的那页，停一停，和宝宝一起找红球。",
       "category": "低月龄共读",
+      "ageMonths": 5,
+      "printSize": "20 × 20 厘米",
       "published": "2026-12-27",
       "pdfKey": "books/penguin-and-the-red-ball/story.pdf",
       "coverKey": "books/penguin-and-the-red-ball/cover.webp",
+      "bannerKey": "books/penguin-and-the-red-ball/banner.webp",
       "pageDescriptions": [
         "封面。小企鹅和红球。",
         "小企鹅，早呀！",

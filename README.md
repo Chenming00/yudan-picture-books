@@ -1,6 +1,6 @@
 # 鱼蛋绘本馆
 
-收藏鱼蛋用 AI 创作的绘本，按标题或主题查找，并下载 PDF。
+家长可以按书名、月龄或主题选书，预览内页、在线翻阅和下载 PDF。收藏保存在当前浏览器中。
 
 - [访问绘本馆](https://books.ykn.cm)
 - 网站运行在 Cloudflare Workers。绘本 PDF 与封面保存在私有 Cloudflare R2 桶中，由 Worker 公开提供书架上已登记的文件。
@@ -8,12 +8,12 @@
 
 ## 本地预览
 
-使用 Node.js 22 或更新版本。运行 `npm run dev` 后，打开 [本地预览](http://127.0.0.1:4173)。修改文件后重启预览服务。若要在本地下载绘本，将本地文件按目录中的对象路径摆放，再用 `BOOKS_DIR=/path/to/books npm run dev` 启动。
+使用 Node.js 22 或更新版本。将绘本素材按 R2 中的路径放在 `output/` 下，例如 `output/books/book-slug/story.pdf`。运行 `npm run dev` 后，打开 [本地预览](http://127.0.0.1:4173)。修改代码后重启预览服务。若素材保存在其他目录，可使用 `BOOKS_DIR=/path/to/books npm run dev` 指定根目录。
 
 ## 收录一本绘本
 
 1. 在 Cloudflare 控制台的 R2 桶 `yudan-picture-books` 上传 PDF 和可选封面。对象路径示例为 `books/book-slug/story.pdf` 和 `books/book-slug/cover.webp`。
-2. 在 `catalog.json` 的 `books` 数组加入一条记录并运行 `npm run build` 检查目录。每本书使用唯一的小写英文 `id`，可包含数字和连字符。可选字段包括 `description`、`category`、`published` 和 `coverKey`。
+2. 在 `catalog.json` 的 `books` 数组加入一条记录并运行 `npm run build` 检查目录。每本书使用唯一的小写英文 `id`，可包含数字和连字符。第一条记录会展示在首页推荐区。
 3. 提交目录改动并重新部署网站。
 
 如需网页逐页阅读，将 PDF 从封面到封底依次导出为 WebP。在 PDF 所在目录下的 `pages/` 依次上传为 `1.webp`、`2.webp` 等，并在该绘本的 `pageDescriptions` 中按相同顺序填写每页说明。没有逐页图片的绘本会在浏览器打开原 PDF。
@@ -26,11 +26,17 @@
   "title": "填写绘本标题",
   "description": "填写绘本简介",
   "category": "填写主题",
+  "ageMonths": 5,
+  "printSize": "20 × 20 厘米",
   "published": "2026-12-27",
   "pdfKey": "books/book-slug/story.pdf",
   "coverKey": "books/book-slug/cover.webp"
 }
 ```
+
+除 `id`、`title`、`pdfKey` 外，其余字段均可按需填写。`ageMonths` 是适读月龄的整数值。可用 `readingTip` 提供一句共读提示，用 `titleAccent` 指定书名末尾要标红的文字。
+
+绘本详情默认使用封面。如果配有横版插画，将图片上传到同一本书的 R2 目录并填写 `bannerKey`。建议用 3:1 的 WebP 图片，左半幅浅色留白，主体放在右半幅，手机会优先展示右侧画面。
 
 ## 部署到 Cloudflare
 

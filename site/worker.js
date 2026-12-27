@@ -5,7 +5,7 @@ const covers = {
   jpeg: 'image/jpeg',
   avif: 'image/avif',
 };
-const bookRoute = /^\/(read|downloads|covers|pages)\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\/([1-9][0-9]*))?$/;
+const bookRoute = /^\/(read|downloads|covers|banners|pages)\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\/([1-9][0-9]*))?$/;
 const notFound = () => new Response('未找到文件', { status: 404 });
 const escapeHtml = text => text.replace(/[&<>"']/g,
   character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
@@ -13,36 +13,40 @@ const escapeHtml = text => text.replace(/[&<>"']/g,
 function reader(book, page, method) {
   const title = escapeHtml(book.title);
   const total = book.pageDescriptions.length;
-  const readingUrl = '/read/' + book.id + '?page=';
-  const previous = page > 1
-    ? `<a class="page-button" href="${readingUrl}${page - 1}" rel="prev">← 上一页</a>`
-    : '<span class="page-button" aria-disabled="true">← 上一页</span>';
-  const next = page < total
-    ? `<a class="page-button" href="${readingUrl}${page + 1}" rel="next">下一页 →</a>`
-    : '<span class="page-button" aria-disabled="true">下一页 →</span>';
+  const icon = path => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+    aria-hidden="true"><path d="${path}"/></svg>`;
+  const pageLink = number => number >= 1 && number <= total
+    ? `href="/read/${book.id}?page=${number}"`
+    : 'aria-disabled="true"';
   const html = `<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf9f5">
   <title>${title} · 第 ${page} 页 · 鱼蛋绘本馆</title>
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/reader.css">
+  <script src="/reader.js" defer></script>
 </head>
-<body class="reader">
-  <header class="topbar">
-    <div class="shell topbar-inner">
-      <a class="brand" href="/#library" aria-label="返回绘本书架"><span class="brand-mark" aria-hidden="true">✦</span>绘本书架</a>
-      <a href="/downloads/${book.id}">下载 PDF ↓</a>
-    </div>
-  </header>
-  <main class="reader-main">
+<body>
+  <header>
+    <a href="/#library" aria-label="返回绘本书架">${icon('M20 12H4m7-7-7 7 7 7')}书架</a>
     <h1>${title}</h1>
+    <a href="/downloads/${book.id}" aria-label="下载《${title}》PDF">
+      ${icon('M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4')}下载 PDF
+    </a>
+  </header>
+  <main data-descriptions="${escapeHtml(JSON.stringify(book.pageDescriptions))}">
+    <img class="reader-page" src="/pages/${book.id}/${page}" draggable="false"
+      alt="${escapeHtml(book.pageDescriptions[page - 1])}">
+    <p class="load-error" role="alert" hidden>本页加载失败，<a href="">重新加载</a></p>
     <nav class="page-controls" aria-label="翻页">
-      ${previous}
-      <span>第 ${page} / ${total} 页</span>
-      ${next}
+      <a rel="prev" ${pageLink(page - 1)} aria-label="上一页" title="上一页（←）">${icon('M15 5l-7 7 7 7')}</a>
+      <output for="progress" aria-live="polite">${page} / ${total}</output>
+      <input hidden type="range" id="progress" min="1" max="${total}" value="${page}" aria-label="跳到指定页">
+      <a rel="next" ${pageLink(page + 1)} aria-label="下一页" title="下一页（→）">${icon('M9 5l7 7-7 7')}</a>
     </nav>
-    <img class="reader-page" src="/pages/${book.id}/${page}" alt="${escapeHtml(book.pageDescriptions[page - 1])}">
   </main>
 </body>
 </html>`;
@@ -80,6 +84,7 @@ export default {
 
     const isPdf = kind === 'downloads' || kind === 'read';
     let key = isPdf ? book.pdfKey : book.coverKey;
+    if (kind === 'banners') key = book.bannerKey;
     if (kind === 'pages') {
       if (Number(number) > pageCount) return notFound();
       const folder = book.pdfKey.slice(0, book.pdfKey.lastIndexOf('/') + 1);

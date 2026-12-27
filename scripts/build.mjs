@@ -23,15 +23,20 @@ for (const book of catalog.books) {
   if (typeof book.pdfKey !== 'string' || !objectKey.test(book.pdfKey) || !/\.pdf$/i.test(book.pdfKey)) {
     throw new Error(book.id + ' 缺少有效的 R2 PDF 路径');
   }
-  if (book.coverKey != null && (typeof book.coverKey !== 'string' || !objectKey.test(book.coverKey)
-    || !/\.(webp|png|jpe?g|avif)$/i.test(book.coverKey))) {
-    throw new Error(book.id + ' 封面需要使用 WebP、PNG、JPEG 或 AVIF');
+  for (const key of [book.coverKey, book.bannerKey]) {
+    if (key != null && (typeof key !== 'string' || !objectKey.test(key)
+      || !/\.(webp|png|jpe?g|avif)$/i.test(key))) {
+      throw new Error(book.id + ' 封面或横图需要使用 WebP、PNG、JPEG 或 AVIF');
+    }
   }
   if (book.pageDescriptions != null && (!Array.isArray(book.pageDescriptions) || !book.pageDescriptions.length
     || book.pageDescriptions.some(text => typeof text !== 'string' || !text.trim()))) {
     throw new Error(book.id + ' 的 pageDescriptions 必须是按页排列的非空文字说明');
   }
-  for (const field of ['category', 'description', 'published']) {
+  if (book.ageMonths != null && (!Number.isSafeInteger(book.ageMonths) || book.ageMonths < 0)) {
+    throw new Error(book.id + ' 的 ageMonths 必须是非负整数');
+  }
+  for (const field of ['category', 'description', 'published', 'printSize', 'titleAccent', 'readingTip']) {
     if (book[field] != null && typeof book[field] !== 'string') {
       throw new Error(book.id + ' 的 ' + field + ' 必须是字符串');
     }
@@ -40,14 +45,23 @@ for (const book of catalog.books) {
 
 const publicCatalog = {
   repository: catalog.repository ?? null,
-  books: catalog.books.map(({ id, title, description, category, published, coverKey }) =>
-    ({ id, title, description, category, published, coverKey: Boolean(coverKey) })),
+  books: catalog.books.map(book => ({
+    id: book.id, title: book.title, description: book.description, category: book.category,
+    published: book.published, ageMonths: book.ageMonths, printSize: book.printSize,
+    titleAccent: book.titleAccent, readingTip: book.readingTip,
+    coverKey: Boolean(book.coverKey), hasBanner: Boolean(book.bannerKey),
+    pageCount: book.pageDescriptions?.length,
+  })),
 };
+const catalogJson = JSON.stringify(publicCatalog);
+const home = (await read('site/index.html')).replace('<!--catalog-->', () => catalogJson.replaceAll('<', '\\u003c'));
 const pages = {
-  '/': ['text/html; charset=utf-8', await read('site/index.html')],
+  '/': ['text/html; charset=utf-8', home],
   '/styles.css': ['text/css; charset=utf-8', await read('site/styles.css')],
   '/app.js': ['text/javascript; charset=utf-8', await read('site/app.js')],
-  '/catalog.json': ['application/json; charset=utf-8', JSON.stringify(publicCatalog)],
+  '/reader.js': ['text/javascript; charset=utf-8', await read('site/reader.js')],
+  '/reader.css': ['text/css; charset=utf-8', await read('site/reader.css')],
+  '/catalog.json': ['application/json; charset=utf-8', catalogJson],
 };
 const source = [
   'const pages = ' + JSON.stringify(pages) + ';',

@@ -5,10 +5,9 @@ import { open, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 const { default: worker } = await import('../dist/worker.mjs');
-const dir = process.env.BOOKS_DIR;
+const dir = process.env.BOOKS_DIR || 'output';
 const storage = {
   async head(key) {
-    if (!dir) return null;
     try {
       const info = await stat(resolve(dir, key));
       return info.isFile() ? info : null;
