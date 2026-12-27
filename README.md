@@ -2,7 +2,7 @@
 
 收藏鱼蛋用 AI 创作的绘本，按标题或主题查找，并下载 PDF。
 
-- [访问绘本馆](https://yudan-picture-books.i-47c.workers.dev)
+- [访问绘本馆](https://books.ykn.cm)
 - 网站运行在 Cloudflare Workers。绘本 PDF 与封面保存在私有 Cloudflare R2 桶中，由 Worker 公开提供书架上已登记的文件。
 - GitHub 保存网站源码和书架目录。PDF 和封面直接上传到 R2。
 
