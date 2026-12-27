@@ -39,6 +39,7 @@
         <a href="#home">首页</a>
         <a href="#library">全部绘本</a>
         <a href="#favorites">我的收藏</a>
+        <a href="#skill">创作 Skill</a>
       </nav>
       <button class="search-toggle" type="button" aria-label="搜索绘本" aria-haspopup="dialog">
         <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
@@ -104,6 +105,55 @@
         <p></p>
         <a class="pill secondary" href="#library">浏览全部绘本</a>
       </div>
+    </section>
+    <section class="wrap skill-view" id="skill-view" aria-labelledby="skill-title" hidden>
+      <div class="skill-hero">
+        <div class="kicker">
+          <svg class="icon" aria-hidden="true"><use href="#spark"/></svg>
+          AGENT SKILL · 开源工作流
+        </div>
+        <h1 id="skill-title">用 AI 创作一本属于宝宝的绘本</h1>
+        <p class="skill-lead">鱼蛋绘本馆将整套绘本创作、插画一致性规范、20 × 20 厘米排版压缩与发布流程封装为开源 Agent Skill，支持任意主题与日常场景。</p>
+        <div class="skill-cmd">
+          <code>npx skills add Chenming00/yudan-picture-books</code>
+          <button type="button" class="pill primary" id="copy-skill-cmd">复制安装命令</button>
+        </div>
+        <div class="skill-links">
+          <a class="pill secondary" href="/skill/SKILL.md" download="SKILL.md">
+            <svg class="icon" aria-hidden="true"><use href="#download"/></svg>下载 SKILL.md
+          </a>
+          <a class="pill secondary" href="/skill/render-book.mjs" download="render-book.mjs">
+            <svg class="icon" aria-hidden="true"><use href="#download"/></svg>下载渲染脚本
+          </a>
+          <a class="pill secondary" id="skill-github" target="_blank" rel="noopener" hidden>GitHub 查看 Skill ↗</a>
+        </div>
+      </div>
+      <ol class="skill-steps">
+        <li>
+          <span class="step-no">01</span>
+          <h2>故事与分镜</h2>
+          <p>按适读月龄与主题规划 12 页短句节奏、共读提示和 <code>book.json</code> 规格，不限于睡前晚安场景。</p>
+        </li>
+        <li>
+          <span class="step-no">02</span>
+          <h2>一致性插画</h2>
+          <p>先定封面锁定主角与画风，再生成全套内页插画与 3:1 左留白横图，画面不混入 AI 乱码文字。</p>
+        </li>
+        <li>
+          <span class="step-no">03</span>
+          <h2>排版与轻量压缩</h2>
+          <p>运行 <code>render-book.mjs</code> 自动完成宋体排版、渐变文字带，并输出轻量 WebP 与 20×20 cm 打印 PDF。</p>
+        </li>
+        <li>
+          <span class="step-no">04</span>
+          <h2>抽检与上线</h2>
+          <p>本地预览核对图文细节后，登记到 <code>catalog.json</code> 并发布至 GitHub 与 Cloudflare R2 / Workers。</p>
+        </li>
+      </ol>
+      <details class="skill-doc" id="skill-doc">
+        <summary>在线查看完整 <code>SKILL.md</code> 说明</summary>
+        <pre><code>加载中…</code></pre>
+      </details>
     </section>
     <noscript>请启用 JavaScript 查看绘本目录。</noscript>
   </main>

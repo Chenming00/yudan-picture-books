@@ -1,6 +1,7 @@
 const { books, repository } = JSON.parse(document.querySelector('#catalog').textContent);
 const spotlight = document.querySelector('#spotlight');
 const library = document.querySelector('.library');
+const skillView = document.querySelector('#skill-view');
 const age = document.querySelector('#age');
 const category = document.querySelector('#category');
 const shelf = library.querySelector('.shelf');
@@ -230,16 +231,21 @@ function renderLibrary() {
 
 function switchView() {
   const detail = books.find(book => location.hash === '#book/' + book.id);
+  const isSkill = location.hash === '#skill';
   let section = '#home';
-  if (!books.length || detail || location.hash === '#library') section = '#library';
+  if (isSkill) section = '#skill';
+  else if (!books.length || detail || location.hash === '#library') section = '#library';
   if (location.hash === '#favorites') section = '#favorites';
   for (const link of document.querySelectorAll('.masthead nav a')) {
     if (link.hash === section) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  spotlight.hidden = section !== '#home' && !detail;
-  library.hidden = !spotlight.hidden;
-  if (spotlight.hidden) {
+  skillView.hidden = !isSkill;
+  spotlight.hidden = isSkill || (section !== '#home' && !detail);
+  library.hidden = isSkill || !spotlight.hidden;
+  if (isSkill) {
+    document.title = '创作 Skill · 鱼蛋绘本馆';
+  } else if (spotlight.hidden) {
     age.value = '';
     category.value = '';
     renderLibrary();
@@ -283,7 +289,32 @@ if (repository) {
   const source = document.querySelector('#source');
   source.href = repository;
   source.hidden = false;
+  const skillGithub = document.querySelector('#skill-github');
+  skillGithub.href = repository + '/tree/main/.agents/skills/yudan-picture-book';
+  skillGithub.hidden = false;
 }
+document.querySelector('#copy-skill-cmd')?.addEventListener('click', async () => {
+  const cmd = document.querySelector('.skill-cmd code').textContent;
+  try {
+    await navigator.clipboard.writeText(cmd);
+    announce('已复制安装命令');
+  } catch {
+    announce('请手动选中命令复制');
+  }
+});
+const skillDoc = document.querySelector('#skill-doc');
+skillDoc?.addEventListener('toggle', async () => {
+  if (!skillDoc.open || skillDoc.dataset.loaded) return;
+  const code = skillDoc.querySelector('pre code');
+  try {
+    const res = await fetch('/skill/SKILL.md');
+    if (!res.ok) throw new Error();
+    code.textContent = await res.text();
+    skillDoc.dataset.loaded = '1';
+  } catch {
+    code.textContent = '加载失败，请点击上方按钮下载 SKILL.md 查看。';
+  }
+});
 const months = [...new Set(books.map(book => book.ageMonths).filter(n => n != null))];
 const themes = [...new Set(books.map(book => book.category).filter(Boolean))];
 for (const n of months.sort((a, b) => a - b)) age.add(new Option(n + ' 月龄', String(n)));

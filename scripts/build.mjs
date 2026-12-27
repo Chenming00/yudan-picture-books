@@ -55,6 +55,7 @@ const publicCatalog = {
 };
 const catalogJson = JSON.stringify(publicCatalog);
 const home = (await read('site/index.html')).replace('<!--catalog-->', () => catalogJson.replaceAll('<', '\\u003c'));
+const skillRoot = '.agents/skills/yudan-picture-book/';
 const pages = {
   '/': ['text/html; charset=utf-8', home],
   '/styles.css': ['text/css; charset=utf-8', await read('site/styles.css')],
@@ -62,6 +63,10 @@ const pages = {
   '/reader.js': ['text/javascript; charset=utf-8', await read('site/reader.js')],
   '/reader.css': ['text/css; charset=utf-8', await read('site/reader.css')],
   '/catalog.json': ['application/json; charset=utf-8', catalogJson],
+  '/skill/SKILL.md': ['text/markdown; charset=utf-8', await read(skillRoot + 'SKILL.md')],
+  '/skill/render-book.mjs': ['text/javascript; charset=utf-8', await read(skillRoot + 'scripts/render-book.mjs')],
+  '/skill/catalog-and-prompts.md': ['text/markdown; charset=utf-8', await read(skillRoot + 'references/catalog-and-prompts.md')],
+  '/skill/little-whale.book.json': ['application/json; charset=utf-8', await read(skillRoot + 'examples/little-whale.book.json')],
 };
 const source = [
   'const pages = ' + JSON.stringify(pages) + ';',

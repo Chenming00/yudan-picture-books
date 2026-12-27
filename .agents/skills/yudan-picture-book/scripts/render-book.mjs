@@ -79,7 +79,7 @@ const svgs = spec.pages.map((page, index) => {
 </svg>`;
   }
 
-  if (page.layout === 'night') {
+  if (page.layout === 'night' || page.layout === 'dark') {
     const bg = resolveColor(page.bg, colors.night);
     const fill = resolveColor(page.fill, colors.ivory);
     const fade = `night-fade-${num}`;
