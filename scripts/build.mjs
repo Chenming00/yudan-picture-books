@@ -27,6 +27,10 @@ for (const book of catalog.books) {
     || !/\.(webp|png|jpe?g|avif)$/i.test(book.coverKey))) {
     throw new Error(book.id + ' 封面需要使用 WebP、PNG、JPEG 或 AVIF');
   }
+  if (book.pageDescriptions != null && (!Array.isArray(book.pageDescriptions) || !book.pageDescriptions.length
+    || book.pageDescriptions.some(text => typeof text !== 'string' || !text.trim()))) {
+    throw new Error(book.id + ' 的 pageDescriptions 必须是按页排列的非空文字说明');
+  }
   for (const field of ['category', 'description', 'published']) {
     if (book[field] != null && typeof book[field] !== 'string') {
       throw new Error(book.id + ' 的 ' + field + ' 必须是字符串');

@@ -16,6 +16,8 @@
 2. 在 `catalog.json` 的 `books` 数组加入一条记录并运行 `npm run build` 检查目录。每本书使用唯一的小写英文 `id`，可包含数字和连字符。可选字段包括 `description`、`category`、`published` 和 `coverKey`。
 3. 提交目录改动并重新部署网站。
 
+如需网页逐页阅读，将 PDF 从封面到封底依次导出为 WebP。在 PDF 所在目录下的 `pages/` 依次上传为 `1.webp`、`2.webp` 等，并在该绘本的 `pageDescriptions` 中按相同顺序填写每页说明。没有逐页图片的绘本会在浏览器打开原 PDF。
+
 以下是元数据模板。
 
 ```json

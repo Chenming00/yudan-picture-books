@@ -32,10 +32,15 @@ function bookCard(book) {
   body.append(element('p', 'meta', [book.category, book.published].filter(Boolean).join(' · ')));
   body.append(element('h3', '', book.title));
   if (book.description) body.append(element('p', '', book.description));
+  const actions = element('div', 'card-actions', '');
+  const read = element('a', 'read-link', '在线阅读');
+  read.href = '/read/' + book.id;
+  read.setAttribute('aria-label', '在线阅读《' + book.title + '》');
   const download = element('a', '', '下载 PDF ↓');
   download.href = '/downloads/' + book.id;
   download.setAttribute('aria-label', '下载《' + book.title + '》PDF');
-  body.append(download);
+  actions.append(read, download);
+  body.append(actions);
   card.append(body);
   return card;
 }

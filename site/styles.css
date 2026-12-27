@@ -66,8 +66,18 @@ div.cover { display: grid; place-items: center; color: #486d55; font-size: 3rem;
 .card h3 { font-size: 1.17rem; overflow-wrap: anywhere; }
 .card p { color: var(--quiet); margin: 8px 0 14px; overflow-wrap: anywhere; }
 .card .meta { font-size: .8rem; margin: 0 0 6px; }
-.card a { align-self: start; margin-top: auto; display: inline-block; border: 1px solid #a5b7a5; border-radius: 30px; padding: 4px 13px; font-weight: 650; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.card a { display: inline-block; border: 1px solid #a5b7a5; border-radius: 30px; padding: 4px 13px; font-weight: 650; }
 .card a:hover { background: #e4ede0; }
+.card .read-link { background: var(--ink); border-color: var(--ink); color: white; }
+.card .read-link:hover { background: #2e5b4c; }
+.reader-main { width: min(100% - 28px, 850px); margin: 22px auto 30px; text-align: center; }
+.reader-main h1 { font-size: clamp(1.55rem, 5vw, 2.3rem); white-space: normal; margin: 0 0 14px; }
+.page-controls { display: flex; align-items: center; justify-content: center; gap: clamp(9px, 4vw, 26px); margin-bottom: 14px; font-size: .875rem; }
+.page-button { display: inline-grid; place-items: center; min-height: 44px; min-width: 82px; padding: 4px 10px; border-radius: 24px; color: white; background: var(--ink); }
+a.page-button:hover { background: #2e5b4c; }
+.page-button[aria-disabled] { color: var(--quiet); background: #e9e8de; }
+.reader-page { display: block; width: min(100%, max(290px, 69svh)); height: auto; margin: 0 auto; border-radius: 14px; border: 1px solid var(--line); background: white; }
 .footer { margin-top: 52px; min-height: 76px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
 .footer-mark { color: #81612b; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
