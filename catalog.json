@@ -2,6 +2,34 @@
   "repository": "https://github.com/Chenming00/yudan-picture-books",
   "books": [
     {
+      "id": "little-whale-and-the-splash",
+      "title": "小鲸鱼，噗！",
+      "description": "小鲸鱼吸足一口气，噗——水花飞起来啦！",
+      "titleAccent": "噗！",
+      "readingTip": "读到「噗——」时，轻轻向宝宝的手心吹一口气；读「滴答，滴答」时，用手指在宝宝眼前慢慢点两下。",
+      "category": "低月龄共读",
+      "ageMonths": 5,
+      "printSize": "20 × 20 厘米",
+      "published": "2026-12-27",
+      "pdfKey": "books/little-whale-and-the-splash/story.pdf",
+      "coverKey": "books/little-whale-and-the-splash/cover.webp",
+      "bannerKey": "books/little-whale-and-the-splash/banner.webp",
+      "pageDescriptions": [
+        "封面。小鲸鱼在喷水，标题《小鲸鱼，噗！》。",
+        "小鲸鱼，游呀游。",
+        "吸一口气——小鲸鱼闭上眼睛，鼓起脸颊。",
+        "噗——！小鲸鱼喷出一大簇水花。",
+        "水花，飞得高。水珠飞向高处。",
+        "滴答，滴答，落下来。水珠一颗一颗往下落。",
+        "咦，谁在下面？小海龟从海浪后探出头。",
+        "原来是小海龟！一颗水珠正好落在它头上。",
+        "小海龟，笑哈哈。小鲸鱼也笑了。",
+        "再来一次，好不好？小鲸鱼和小海龟一起吸气。",
+        "小鲸鱼，晚安。它和小海龟在星空下睡着了。",
+        "封底。小鲸鱼的尾巴和鱼蛋绘本馆标志。"
+      ]
+    },
+    {
       "id": "penguin-and-the-red-ball",
       "title": "小企鹅和红球",
       "description": "红球咕噜咕噜滚走了，小企鹅能找到它吗？",

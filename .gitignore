@@ -1,5 +1,6 @@
 dist/
 output/
+.build/
 .env*
 .dev.vars*
 .cloudflare/
