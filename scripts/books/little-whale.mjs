@@ -129,48 +129,39 @@ htmlDocument(svgs).forEach((html, i) => {
   ], { stdio: 'ignore' });
 });
 
-// 12 页打印 PDF（Chrome 输出后由 pypdf 校准为精确的 200 × 200 毫米）
-const printFile = resolve(BUILD, 'little-whale-print.html');
-writeFileSync(printFile, htmlDocument(svgs, { print: true }));
-execFileSync(CHROME, [
-  ...chromeBase, '--no-pdf-header-footer', `--print-to-pdf=${resolve(OUT, 'story.pdf')}`, `file://${printFile}`,
-], { stdio: 'ignore' });
-
-// 逐页 WebP、封面、横图，以及精确尺寸的打印 PDF
+// 逐页 WebP、封面、横图，以及压缩后的 200 × 200 毫米打印 PDF
 const py = `
 from pathlib import Path
 from PIL import Image
-import numpy as np
 build = Path(${JSON.stringify(BUILD)})
 out = Path(${JSON.stringify(OUT)})
+pdf_pages = []
 for i in range(1, 13):
     im = Image.open(build / f'page-{i}.png').convert('RGB')
-    if im.size != (1408, 1408):
-        im = im.resize((1408, 1408), Image.Resampling.LANCZOS)
-    im.save(out / 'pages' / f'{i}.webp', 'WEBP', quality=90 if i == 1 else 87, method=6)
+    page_im = im.resize((1024, 1024), Image.Resampling.LANCZOS)
+    page_im.save(out / 'pages' / f'{i}.webp', 'WEBP', quality=78 if i == 1 else 76, method=6)
     if i == 1:
-        im.save(out / 'cover.webp', 'WEBP', quality=92, method=6)
-banner = Image.open(out / 'art' / 'banner.jpg').convert('RGB')
-if banner.size != (2172, 724):
-    banner = banner.resize((2172, 724), Image.Resampling.LANCZOS)
-banner.save(out / 'banner.webp', 'WEBP', quality=92, method=6)
+        cover_im = im.resize((800, 800), Image.Resampling.LANCZOS)
+        cover_im.save(out / 'cover.webp', 'WEBP', quality=78, method=6)
+    pdf_pages.append(im.resize((1200, 1200), Image.Resampling.LANCZOS))
 
-from pypdf import PdfReader, PdfWriter
-pdf = out / 'story.pdf'
-reader = PdfReader(pdf)
-writer = PdfWriter()
-side = 200 / 25.4 * 72
-for page in reader.pages:
-    page.scale_to(side, side)
-    writer.add_page(page)
-writer.add_metadata({
-    '/Title': '小鲸鱼，噗！',
-    '/Author': '鱼蛋绘本馆',
-    '/Subject': '5 月龄低月龄共读绘本，20 × 20 厘米，12 页',
-    '/Creator': '鱼蛋绘本馆 · AI 手绘插画排版脚本',
-})
-with pdf.open('wb') as handle:
-    writer.write(handle)
+banner = Image.open(out / 'art' / 'banner.jpg').convert('RGB')
+if banner.size != (1440, 480):
+    banner = banner.resize((1440, 480), Image.Resampling.LANCZOS)
+banner.save(out / 'banner.webp', 'WEBP', quality=78, method=6)
+
+dpi = 1200 / (200 / 25.4)
+pdf_pages[0].save(
+    out / 'story.pdf',
+    'PDF',
+    save_all=True,
+    append_images=pdf_pages[1:],
+    resolution=dpi,
+    quality=80,
+    title='小鲸鱼，噗！',
+    author='鱼蛋绘本馆',
+    subject='5 月龄低月龄共读绘本，20 × 20 厘米，12 页',
+)
 `;
 execFileSync(PYTHON, ['-c', py], { stdio: 'inherit' });
 

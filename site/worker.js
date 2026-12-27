@@ -98,9 +98,16 @@ export default {
     const headers = new Headers({
       'Content-Length': String(object.size),
       'Content-Type': isPdf ? 'application/pdf' : covers[key.split('.').at(-1).toLowerCase()],
-      'Cache-Control': 'public, max-age=300',
+      'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
       'X-Content-Type-Options': 'nosniff',
     });
+    if (object.httpEtag) {
+      headers.set('ETag', object.httpEtag);
+      if (request.headers.get('If-None-Match') === object.httpEtag) {
+        await object.body?.cancel?.();
+        return new Response(null, { status: 304, headers });
+      }
+    }
     if (isPdf) {
       const title = encodeURIComponent(book.title + '.pdf').replace(/['()*]/g,
         character => '%' + character.charCodeAt(0).toString(16).toUpperCase());

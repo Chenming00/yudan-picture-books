@@ -26,6 +26,14 @@ function setLink(link, number) {
   }
 }
 
+const preloaded = new Set([current]);
+function preload(number) {
+  if (number < 1 || number > total || preloaded.has(number)) return;
+  preloaded.add(number);
+  const img = new Image();
+  img.src = new URL(String(number), page.src).href;
+}
+
 function turn(number) {
   if (number < 1 || number > total || number === current) return;
   current = number;
@@ -38,6 +46,8 @@ function turn(number) {
   setLink(previous, current - 1);
   setLink(next, current + 1);
   updateProgress();
+  preload(current + 1);
+  preload(current - 1);
 }
 
 function showError() {
@@ -49,6 +59,8 @@ page.addEventListener('error', showError);
 if (page.complete && !page.naturalWidth) showError();
 
 updateProgress();
+preload(current + 1);
+preload(current - 1);
 progress.hidden = total < 2;
 progress.addEventListener('input', () => turn(progress.valueAsNumber));
 
