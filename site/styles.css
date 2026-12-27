@@ -60,7 +60,7 @@ h2 { font-size: clamp(1.85rem, 4vw, 2.55rem); margin-top: 6px; }
 .empty p { margin: 7px 0 0; color: var(--quiet); font-size: .9rem; }
 .book-list:not(:empty) { margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 246px), 1fr)); gap: 18px; }
 .card { border: 1px solid var(--line); border-radius: 16px; background: #fffdf7; overflow: hidden; display: flex; flex-direction: column; }
-.cover { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; background: #dce5d8; }
+.cover { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; background: #dce5d8; }
 div.cover { display: grid; place-items: center; color: #486d55; font-size: 3rem; }
 .card-body { display: flex; flex-direction: column; flex: 1; padding: 17px; }
 .card h3 { font-size: 1.17rem; overflow-wrap: anywhere; }
