@@ -1,0 +1,39 @@
+{
+  "id": "little-whale-and-the-splash",
+  "title": "小鲸鱼，噗！",
+  "titleAccent": "噗！",
+  "brand": "鱼蛋绘本馆",
+  "author": "鱼蛋绘本馆",
+  "subject": "5 月龄低月龄共读绘本，20 × 20 厘米，12 页",
+  "colors": {
+    "ink": "#1D2C44",
+    "accent": "#DE6048",
+    "band": "#FDF2E5",
+    "night": "#071B30",
+    "ivory": "#FFF4DD"
+  },
+  "paperBand": "paper-band.jpg",
+  "banner": "banner.jpg",
+  "pages": [
+    {
+      "layout": "cover",
+      "art": "01-cover.jpg",
+      "alt": "小鲸鱼，噗！封面",
+      "titlePrefix": "小鲸鱼，",
+      "titleAccent": "噗！",
+      "titleSize": 115,
+      "titleY": 196
+    },
+    { "layout": "standard", "art": "02-swim.jpg", "text": "小鲸鱼，游呀游。", "size": 78 },
+    { "layout": "standard", "art": "03-breath.jpg", "text": "吸一口气——", "size": 82 },
+    { "layout": "standard", "art": "04-puff.jpg", "text": "噗——！", "size": 112, "fill": "accent", "weight": 900, "y": 903 },
+    { "layout": "standard", "art": "05-high.jpg", "text": "水花，飞得高。", "size": 78 },
+    { "layout": "standard", "art": "06-drops.jpg", "text": "滴答，滴答，落下来。", "size": 65 },
+    { "layout": "standard", "art": "07-peek.jpg", "text": "咦，谁在下面？", "size": 78 },
+    { "layout": "standard", "art": "08-turtle.jpg", "text": "原来是小海龟！", "size": 81 },
+    { "layout": "standard", "art": "09-laugh.jpg", "text": "小海龟，笑哈哈。", "size": 78 },
+    { "layout": "standard", "art": "10-again.jpg", "text": "再来一次，好不好？", "size": 68 },
+    { "layout": "night", "art": "11-goodnight.jpg", "text": "小鲸鱼，晚安。", "size": 82, "y": 908 },
+    { "layout": "back", "art": "12-back.jpg", "alt": "小鲸鱼，噗！封底" }
+  ]
+}

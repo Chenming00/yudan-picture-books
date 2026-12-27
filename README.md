@@ -48,6 +48,10 @@ CLOUDFLARE_ACCOUNT_ID=你的账户ID npm run deploy
 
 `CLOUDFLARE_API_TOKEN` 由命令读取。默认 Worker 名和 R2 桶名都是 `yudan-picture-books`，可用 `WORKER_NAME` 和 `R2_BUCKET` 覆盖。脚本使用 [Cloudflare Workers API](https://developers.cloudflare.com/api/resources/workers/subresources/scripts/methods/update/) 更新 Worker，并启用公开的 `workers.dev` 地址。只运行 `npm run build` 时会在 `dist/worker.mjs` 生成部署文件。
 
+## 用 AI Agent 生成绘本
+
+仓库内置了绘本制作与发布 Skill：[`.agents/skills/yudan-picture-book/SKILL.md`](.agents/skills/yudan-picture-book/SKILL.md)，支持从故事分镜、插画构图、SVG 排版、轻量 WebP/PDF 压缩到 `catalog.json` 登记与 Cloudflare 发布的完整流程，也可通过 `npx skills add Chenming00/yudan-picture-books` 安装到其他 Agent 环境。
+
 ## 许可
 
 网站源码使用 MIT 许可证。绘本的使用许可由对应作品的说明决定。
