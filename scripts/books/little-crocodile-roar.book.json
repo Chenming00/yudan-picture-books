@@ -1,0 +1,104 @@
+{
+  "id": "little-crocodile-roar",
+  "title": "小鳄鱼，啊呜！",
+  "titleAccent": "啊呜！",
+  "brand": "鱼蛋绘本馆",
+  "author": "鱼蛋绘本馆",
+  "subject": "幽默共读绘本，20 × 20 厘米，12 页",
+  "colors": {
+    "ink": "#203047",
+    "accent": "#E64A32",
+    "band": "#FFF1D6",
+    "night": "#102B3A",
+    "ivory": "#FFF5DF"
+  },
+  "banner": "banner.jpg",
+  "pages": [
+    {
+      "layout": "cover",
+      "art": "01-cover.jpg",
+      "alt": "小鳄鱼，啊呜！封面",
+      "titlePrefix": "小鳄鱼，",
+      "titleAccent": "啊呜！",
+      "titleSize": 112,
+      "titleY": 194
+    },
+    {
+      "layout": "standard",
+      "art": "02-hide.jpg",
+      "alt": "小鳄鱼阿奇最爱玩躲猫猫",
+      "text": "小鳄鱼阿奇，最爱玩躲猫猫。",
+      "size": 62
+    },
+    {
+      "layout": "standard",
+      "art": "03-roar.jpg",
+      "alt": "阿奇躲在草丛里张大嘴巴啊呜",
+      "text": "阿奇躲在草丛里。“啊呜——！”",
+      "size": 60
+    },
+    {
+      "layout": "standard",
+      "art": "04-rabbit.jpg",
+      "alt": "小兔子吓得蹦起来",
+      "text": "小兔子吓得蹦起来：“呀——！”",
+      "size": 62
+    },
+    {
+      "layout": "standard",
+      "art": "05-hedgehog.jpg",
+      "alt": "小刺猬吓得缩成球",
+      "text": "小刺猬吓得缩成球：“哎哟！”",
+      "size": 62
+    },
+    {
+      "layout": "standard",
+      "art": "06-duck.jpg",
+      "alt": "小鸭子吓得扑通跳进池塘",
+      "text": "小鸭子吓得“扑通”跳进池塘。",
+      "size": 62
+    },
+    {
+      "layout": "standard",
+      "art": "07-giggle.jpg",
+      "alt": "阿奇捂着嘴偷笑",
+      "text": "阿奇捂着嘴偷笑：“嘿嘿，真好玩！”",
+      "size": 57
+    },
+    {
+      "layout": "standard",
+      "art": "08-rumble.jpg",
+      "alt": "阿奇肚子里咕噜咕噜响",
+      "text": "咦？肚子里“咕噜咕噜”响。",
+      "size": 64
+    },
+    {
+      "layout": "standard",
+      "art": "09-burp.jpg",
+      "alt": "阿奇打了一个超级大响嗝",
+      "text": "“嗝——！”一个超级大响嗝！",
+      "size": 68,
+      "fill": "accent",
+      "weight": 900
+    },
+    {
+      "layout": "standard",
+      "art": "10-laugh.jpg",
+      "alt": "大家先是一愣接着哈哈大笑",
+      "text": "大家先是一愣，接着哈哈大笑。",
+      "size": 62
+    },
+    {
+      "layout": "standard",
+      "art": "11-snacks.jpg",
+      "alt": "阿奇红着脸说我只是饿啦朋友们递来点心",
+      "text": "阿奇红着脸：“我、我只是饿啦。”",
+      "size": 60
+    },
+    {
+      "layout": "back",
+      "art": "12-back.jpg",
+      "alt": "小鳄鱼，啊呜！封底"
+    }
+  ]
+}

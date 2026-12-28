@@ -1,0 +1,107 @@
+{
+  "id": "little-hippo-bubble-bath",
+  "title": "小河马，噗噜噜！",
+  "titleAccent": "噗噜噜！",
+  "brand": "鱼蛋绘本馆",
+  "author": "鱼蛋绘本馆",
+  "subject": "6 月龄低月龄共读绘本，20 × 20 厘米，12 页",
+  "colors": {
+    "ink": "#203047",
+    "accent": "#E64A32",
+    "band": "#FFF4DC",
+    "night": "#102B3A",
+    "ivory": "#FFF8E8"
+  },
+  "banner": "banner.jpg",
+  "pages": [
+    {
+      "layout": "cover",
+      "art": "01-cover.jpg",
+      "alt": "小河马，噗噜噜！封面",
+      "titlePrefix": "小河马，",
+      "titleAccent": "噗噜噜！",
+      "titleSize": 104,
+      "titleY": 194
+    },
+    {
+      "layout": "standard",
+      "art": "02-bath.jpg",
+      "alt": "小河马坐进澡盆准备泡澡",
+      "text": "小河马，泡澡啦。",
+      "size": 76
+    },
+    {
+      "layout": "standard",
+      "art": "03-splash.jpg",
+      "alt": "小河马在水里拍起水花",
+      "text": "哗啦，哗啦，水花响。",
+      "size": 68
+    },
+    {
+      "layout": "standard",
+      "art": "04-breath.jpg",
+      "alt": "小河马鼓起脸颊吸一口气",
+      "text": "吸一口气——",
+      "size": 82
+    },
+    {
+      "layout": "standard",
+      "art": "05-bubble.jpg",
+      "alt": "小河马嘟起嘴巴吹出一个大泡泡",
+      "text": "噗噜噜！",
+      "size": 108,
+      "fill": "accent",
+      "weight": 900
+    },
+    {
+      "layout": "standard",
+      "art": "06-bubbles.jpg",
+      "alt": "小河马吹出一串彩色泡泡",
+      "text": "噗噜噜，噗噜噜！",
+      "size": 86,
+      "fill": "accent",
+      "weight": 900
+    },
+    {
+      "layout": "standard",
+      "art": "07-float.jpg",
+      "alt": "泡泡在浴缸上方飘起来",
+      "text": "泡泡飞呀飞。",
+      "size": 78
+    },
+    {
+      "layout": "standard",
+      "art": "08-duck.jpg",
+      "alt": "一个泡泡轻轻碰在小鸭子鼻子上",
+      "text": "啵！泡泡亲了小鸭子。",
+      "size": 66
+    },
+    {
+      "layout": "standard",
+      "art": "09-giggle.jpg",
+      "alt": "小鸭子嘎嘎笑小河马也笑了",
+      "text": "小鸭子，嘎嘎笑。",
+      "size": 76
+    },
+    {
+      "layout": "standard",
+      "art": "10-again.jpg",
+      "alt": "小河马和小鸭子一起吹泡泡",
+      "text": "小河马，再来一次！",
+      "size": 76
+    },
+    {
+      "layout": "standard",
+      "art": "11-hug.jpg",
+      "alt": "洗完澡的小河马裹着毛巾抱住小鸭子",
+      "text": "洗香香，抱一抱。",
+      "size": 76
+    },
+    {
+      "layout": "back",
+      "art": "12-back.jpg",
+      "alt": "小河马，噗噜噜！封底",
+      "brandY": 956
+    }
+  ]
+}
