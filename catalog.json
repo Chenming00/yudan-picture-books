@@ -2,6 +2,33 @@
   "repository": "https://github.com/Chenming00/yudan-picture-books",
   "books": [
     {
+      "id": "ten-chinese-poems",
+      "title": "古诗画里游",
+      "description": "精选经典启蒙古诗，一诗一画，带宝宝在国风绘本里读诗看风景。",
+      "titleAccent": "画里游",
+      "readingTip": "读《咏鹅》时和宝宝一起拍拍小手学划水；读《江南》时用手指指东、西、南、北四个方向找小鱼。",
+      "category": "古诗启蒙",
+      "ageMonths": 12,
+      "printSize": "20 × 20 厘米",
+      "published": "2026-12-27",
+      "pdfKey": "books/ten-chinese-poems/story.pdf",
+      "coverKey": "books/ten-chinese-poems/cover.webp",
+      "bannerKey": "books/ten-chinese-poems/banner.webp",
+      "pageDescriptions": [
+        "封面。小娃娃撑着小船在荷塘里看白鹅与红蜻蜓，标题《古诗画里游》。",
+        "咏鹅，唐代骆宾王。白鹅曲项向天歌，红掌拨清波。",
+        "春晓，唐代孟浩然。春晨花窗外鸟鸣花落。",
+        "江南，汉乐府。满池莲叶间四条小鱼东西南北戏水。",
+        "小池，宋代杨万里。小荷才露尖尖角，早有蜻蜓立上头。",
+        "池上，唐代白居易。小娃撑小艇采白莲，浮萍一道开。",
+        "悯农（其二），唐代李绅。烈日下农夫在金色稻田里锄禾。",
+        "登鹳雀楼，唐代王之涣。夕阳依山尽，黄河入海流。",
+        "敕勒歌，北朝民歌。风吹草低见牛羊的辽阔草原。",
+        "江雪，唐代柳宗元。寒江飞雪中孤舟老翁独钓。",
+        "封底。载着粉荷花瓣的小纸船与鱼蛋绘本馆标志。"
+      ]
+    },
+    {
       "id": "little-whale-and-the-splash",
       "title": "小鲸鱼，噗！",
       "description": "小鲸鱼吸足一口气，噗——水花飞起来啦！",

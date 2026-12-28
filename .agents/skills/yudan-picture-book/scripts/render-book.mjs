@@ -100,6 +100,54 @@ const svgs = spec.pages.map((page, index) => {
 </svg>`;
   }
 
+  if (page.layout === 'poem') {
+    const isDark = Boolean(page.dark);
+    const bg = resolveColor(page.bg, isDark ? colors.night : colors.band);
+    const titleFill = resolveColor(page.titleFill, isDark ? colors.ivory : colors.accent);
+    const poetFill = resolveColor(page.poetFill, isDark ? '#A9BED8' : '#7B6F63');
+    const bodyFill = resolveColor(page.fill, isDark ? colors.ivory : colors.ink);
+    const lines = Array.isArray(page.lines) ? page.lines : [];
+    const imgHeight = page.imageHeight ?? 680;
+    const fadeStart = imgHeight - 96;
+    const fade = `poem-fade-${num}`;
+    const lineSize = page.size ?? (lines.some(l => l.length > 14) ? 39 : 46);
+    const lineGap = page.lineGap ?? (lines.length >= 3 ? 58 : 70);
+    const titleY = page.titleY ?? (lines.length >= 3 ? 734 : 748);
+    const firstLineY = page.firstLineY ?? (lines.length >= 3 ? 802 : 828);
+    const bandEl = !isDark && paperBandHref
+      ? `<image href="${paperBandHref}" x="0" y="${imgHeight}" width="1000" height="${1000 - imgHeight}" preserveAspectRatio="xMidYMid slice"/>`
+      : `<rect x="0" y="${imgHeight}" width="1000" height="${1000 - imgHeight}" fill="${bg}"/>`;
+    const headerHtml = page.poet
+      ? `<tspan fill="${titleFill}" font-weight="800">${esc(page.poemTitle || '')}</tspan><tspan fill="${poetFill}" font-size="25" font-weight="500" dx="14">${esc(page.poet)}</tspan>`
+      : `<tspan fill="${titleFill}" font-weight="800">${esc(page.poemTitle || '')}</tspan>`;
+    const linesSvg = lines.map((line, i) =>
+      textEl(esc(line), {
+        y: firstLineY + i * lineGap,
+        size: lineSize,
+        fill: bodyFill,
+        weight: page.weight ?? 700,
+        spacing: page.spacing ?? 3,
+      })
+    ).join('\n  ');
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-label="${alt}">
+  <rect width="1000" height="1000" fill="${bg}"/>
+  <image href="${href}" x="0" y="0" width="1000" height="${imgHeight}" preserveAspectRatio="xMidYMid slice"/>
+  <defs>
+    <linearGradient id="${fade}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${bg}" stop-opacity="0"/>
+      <stop offset="0.34" stop-color="${bg}" stop-opacity="0.32"/>
+      <stop offset="0.68" stop-color="${bg}" stop-opacity="0.86"/>
+      <stop offset="0.9" stop-color="${bg}" stop-opacity="1"/>
+      <stop offset="1" stop-color="${bg}" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="${fadeStart}" width="1000" height="96" fill="url(#${fade})"/>
+  ${bandEl}
+  <text x="500" y="${titleY}" text-anchor="middle" font-family="${FONT}" font-size="34" letter-spacing="3">${headerHtml}</text>
+  ${linesSvg}
+</svg>`;
+  }
+
   if (page.layout === 'back') {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-label="${alt}">
   <image href="${href}" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid slice"/>
@@ -151,11 +199,11 @@ const chromeBase = [
 ];
 
 svgs.forEach((svg, i) => {
-  const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>第 ${i + 1} 页</title><style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#fff}svg{display:block;width:100vw;height:100vh}</style></head><body>${svg}</body></html>`;
+  const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>第 ${i + 1} 页</title><style>html,body{margin:0;padding:0;width:1408px;height:1408px;overflow:hidden;background:#fff}svg{display:block;width:1408px;height:1408px}</style></head><body>${svg}</body></html>`;
   const filePath = resolve(BUILD, `page-${i + 1}.html`);
   writeFileSync(filePath, html);
   execFileSync(CHROME, [
-    ...chromeBase, '--window-size=1408,1408',
+    ...chromeBase, '--window-size=1408,1500',
     `--screenshot=${resolve(BUILD, `page-${i + 1}.png`)}`, `file://${filePath}`,
   ], { stdio: 'ignore' });
 });
@@ -173,6 +221,8 @@ pdf_pages = []
 page_sizes = []
 for i in range(1, count + 1):
     im = Image.open(build / f'page-{i}.png').convert('RGB')
+    if im.size != (1408, 1408):
+        im = im.crop((0, 0, 1408, 1408))
     page_im = im.resize((1024, 1024), Image.Resampling.LANCZOS)
     page_out = out / 'pages' / f'{i}.webp'
     page_im.save(page_out, 'WEBP', quality=78 if i == 1 else 76, method=6)

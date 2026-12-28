@@ -1,0 +1,135 @@
+{
+  "id": "ten-chinese-poems",
+  "title": "古诗画里游",
+  "titleAccent": "画里游",
+  "brand": "鱼蛋绘本馆",
+  "author": "鱼蛋绘本馆",
+  "subject": "精选十首经典启蒙古诗绘本，20 × 20 厘米，12 页",
+  "colors": {
+    "ink": "#1D2C44",
+    "accent": "#D9533B",
+    "band": "#FDF5E8",
+    "night": "#0C1E35",
+    "ivory": "#FFF4DD"
+  },
+  "banner": "banner.jpg",
+  "pages": [
+    {
+      "layout": "cover",
+      "art": "01-cover.jpg",
+      "alt": "古诗画里游封面",
+      "titlePrefix": "古诗",
+      "titleAccent": "画里游",
+      "titleSize": 112,
+      "titleY": 196
+    },
+    {
+      "layout": "poem",
+      "art": "02-goose.jpg",
+      "alt": "咏鹅，唐代骆宾王",
+      "poemTitle": "咏鹅",
+      "poet": "〔唐〕骆宾王",
+      "lines": [
+        "鹅，鹅，鹅，曲项向天歌。",
+        "白毛浮绿水，红掌拨清波。"
+      ]
+    },
+    {
+      "layout": "poem",
+      "art": "03-spring.jpg",
+      "alt": "春晓，唐代孟浩然",
+      "poemTitle": "春晓",
+      "poet": "〔唐〕孟浩然",
+      "lines": [
+        "春眠不觉晓，处处闻啼鸟。",
+        "夜来风雨声，花落知多少。"
+      ]
+    },
+    {
+      "layout": "poem",
+      "art": "04-lotus.jpg",
+      "alt": "江南，汉乐府",
+      "poemTitle": "江南",
+      "poet": "〔汉〕乐府",
+      "size": 37,
+      "lines": [
+        "江南可采莲，莲叶何田田。鱼戏莲叶间。",
+        "鱼戏莲叶东，鱼戏莲叶西，",
+        "鱼戏莲叶南，鱼戏莲叶北。"
+      ]
+    },
+    {
+      "layout": "poem",
+      "art": "05-pond.jpg",
+      "alt": "小池，宋代杨万里",
+      "poemTitle": "小池",
+      "poet": "〔宋〕杨万里",
+      "size": 39,
+      "lines": [
+        "泉眼无声惜细流，树阴照水爱晴柔。",
+        "小荷才露尖尖角，早有蜻蜓立上头。"
+      ]
+    },
+    {
+      "layout": "poem",
+      "art": "06-boat.jpg",
+      "alt": "池上，唐代白居易",
+      "poemTitle": "池上",
+      "poet": "〔唐〕白居易",
+      "lines": [
+        "小娃撑小艇，偷采白莲回。",
+        "不解藏踪迹，浮萍一道开。"
+      ]
+    },
+    {
+      "layout": "poem",
+      "art": "07-farmer.jpg",
+      "alt": "悯农其二，唐代李绅",
+      "poemTitle": "悯农（其二）",
+      "poet": "〔唐〕李绅",
+      "lines": [
+        "锄禾日当午，汗滴禾下土。",
+        "谁知盘中餐，粒粒皆辛苦。"
+      ]
+    },
+    {
+      "layout": "poem",
+      "art": "08-tower.jpg",
+      "alt": "登鹳雀楼，唐代王之涣",
+      "poemTitle": "登鹳雀楼",
+      "poet": "〔唐〕王之涣",
+      "lines": [
+        "白日依山尽，黄河入海流。",
+        "欲穷千里目，更上一层楼。"
+      ]
+    },
+    {
+      "layout": "poem",
+      "art": "09-grassland.jpg",
+      "alt": "敕勒歌，北朝民歌",
+      "poemTitle": "敕勒歌",
+      "poet": "〔北朝〕民歌",
+      "size": 38,
+      "lines": [
+        "敕勒川，阴山下。天似穹庐，笼盖四野。",
+        "天苍苍，野茫茫，风吹草低见牛羊。"
+      ]
+    },
+    {
+      "layout": "poem",
+      "art": "10-snow.jpg",
+      "alt": "江雪，唐代柳宗元",
+      "poemTitle": "江雪",
+      "poet": "〔唐〕柳宗元",
+      "lines": [
+        "千山鸟飞绝，万径人踪灭。",
+        "孤舟蓑笠翁，独钓寒江雪。"
+      ]
+    },
+    {
+      "layout": "back",
+      "art": "12-back.jpg",
+      "alt": "古诗画里游封底"
+    }
+  ]
+}
