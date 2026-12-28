@@ -204,7 +204,58 @@ function bookCard(book) {
   pdf.href = '/downloads/' + book.id;
   pdf.prepend(icon('download'));
   actions.append(read, pdf, heartButton(book));
-  info.append(heading, element('p', 'blurb', book.description), details, actions);
+  info.append(heading, element('p', 'blurb', book.description ?? ''), details, actions);
+  item.append(art, info);
+  return item;
+}
+
+function compactBookCard(book) {
+  const item = element('article', 'card compact');
+  const art = element('a', 'card-art');
+  art.href = '#book/' + book.id;
+  art.setAttribute('aria-label', '查看《' + book.title + '》');
+  const image = cover(book);
+  image.loading = 'lazy';
+  art.append(image);
+
+  const info = element('div', 'card-info');
+  const head = element('div', 'compact-head');
+  const titleWrap = element('div', 'compact-title-wrap');
+  const heading = element('h2');
+  const link = element('a', '', book.title);
+  link.href = art.href;
+  heading.append(link);
+  const tags = element('div', 'compact-tags');
+  if (book.category) tags.append(element('span', 'tag', book.category));
+  if (book.ageMonths != null) tags.append(element('span', 'tag accent-tag', book.ageMonths + ' 月龄'));
+  titleWrap.append(heading, tags);
+  head.append(titleWrap, heartButton(book));
+
+  const blurb = element('p', 'blurb', book.description ?? '');
+
+  const foot = element('div', 'compact-foot');
+  const specs = [
+    book.pageCount ? book.pageCount + ' 页' : '',
+    book.printSize ?? '',
+    book.published ?? '',
+  ].filter(Boolean);
+  const meta = element('p', 'meta', specs.join(' · '));
+  const actions = element('div', 'card-actions');
+  const read = element('a', 'pill primary', '开始阅读');
+  read.href = '/read/' + book.id;
+  const pdf = element('a', 'pill secondary', '下载 PDF');
+  pdf.href = '/downloads/' + book.id;
+  pdf.prepend(icon('download'));
+  actions.append(read, pdf);
+  foot.append(meta, actions);
+
+  info.append(head, blurb);
+  if (book.readingTip) {
+    const tip = element('p', 'compact-tip');
+    tip.append(element('strong', '', '共读提示：'), book.readingTip);
+    info.append(tip);
+  }
+  info.append(foot);
   item.append(art, info);
   return item;
 }
@@ -220,13 +271,34 @@ function renderLibrary() {
   document.title = title + ' · 鱼蛋绘本馆';
   document.querySelector('#library-title').textContent = title;
   document.querySelector('#count').textContent = matches.length + ' 本';
-  shelf.replaceChildren(...matches.map(bookCard));
+
+  const filtered = Boolean(age.value || category.value);
+  const fragments = [];
+  if (matches.length > 0) {
+    if (filtered) {
+      const list = element('div', 'shelf-compact');
+      list.append(...matches.map(compactBookCard));
+      fragments.push(list);
+    } else if (matches.length <= 2) {
+      const grid = element('div', 'shelf-featured');
+      grid.append(...matches.map(bookCard));
+      fragments.push(grid);
+    } else {
+      const grid = element('div', 'shelf-featured');
+      grid.append(...matches.slice(0, 2).map(bookCard));
+      const divider = element('h2', 'shelf-divider', '更多绘本');
+      const list = element('div', 'shelf-compact');
+      list.append(...matches.slice(2).map(compactBookCard));
+      fragments.push(grid, divider, list);
+    }
+  }
+  shelf.replaceChildren(...fragments);
+
   const empty = library.querySelector('.empty');
   empty.hidden = matches.length > 0;
-  const filtered = age.value || category.value;
   empty.querySelector('p').textContent = filtered ? '没有符合条件的绘本，试试其他月龄或主题。'
     : savedOnly ? '点一下绘本旁的爱心，就能在这里找到收藏的书。' : '第一本绘本还在创作中。';
-  empty.querySelector('a').hidden = !savedOnly || Boolean(filtered);
+  empty.querySelector('a').hidden = !savedOnly || filtered;
 }
 
 function switchView() {
