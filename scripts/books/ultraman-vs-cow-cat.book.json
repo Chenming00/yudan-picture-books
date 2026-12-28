@@ -1,0 +1,102 @@
+{
+  "id": "ultraman-vs-cow-cat",
+  "title": "奥特曼大战奶牛猫",
+  "titleAccent": "奶牛猫",
+  "brand": "鱼蛋绘本馆",
+  "author": "鱼蛋绘本馆",
+  "subject": "脑洞喜剧绘本，20 × 20 厘米，12 页",
+  "colors": {
+    "ink": "#1C2038",
+    "accent": "#F0442E",
+    "band": "#FFF2CF",
+    "night": "#14213D",
+    "ivory": "#FFF8E3"
+  },
+  "banner": "banner.jpg",
+  "pages": [
+    {
+      "layout": "cover",
+      "art": "01-cover.jpg",
+      "alt": "奥特曼大战奶牛猫封面",
+      "titlePrefix": "奥特曼大战",
+      "titleAccent": "奶牛猫",
+      "titleSize": 90,
+      "titleY": 190
+    },
+    {
+      "layout": "standard",
+      "art": "02-alarm.jpg",
+      "alt": "城市上空响起怪兽警报",
+      "text": "警报响啦！“怪兽”来了！",
+      "size": 70
+    },
+    {
+      "layout": "standard",
+      "art": "03-land.jpg",
+      "alt": "奥特曼咚地一声落在城市中央",
+      "text": "奥特曼“咚”地落下来！",
+      "size": 74
+    },
+    {
+      "layout": "standard",
+      "art": "04-cat.jpg",
+      "alt": "烟雾散去怪兽竟然是一只巨大的奶牛猫",
+      "text": "怪兽竟然是——奶牛猫！",
+      "size": 74
+    },
+    {
+      "layout": "standard",
+      "art": "05-beam.jpg",
+      "alt": "奥特曼发射光线奶牛猫好奇地看着",
+      "text": "奥特曼发射光线：“哔——！”",
+      "size": 66
+    },
+    {
+      "layout": "standard",
+      "art": "06-tail.jpg",
+      "alt": "奶牛猫尾巴一甩把光线打偏了",
+      "text": "奶牛猫尾巴一甩，光线打偏啦。",
+      "size": 60
+    },
+    {
+      "layout": "standard",
+      "art": "07-belly.jpg",
+      "alt": "奥特飞踢被奶牛猫软乎乎的肚皮弹开",
+      "text": "奥特飞踢！奶牛猫肚皮一弹……",
+      "size": 62
+    },
+    {
+      "layout": "standard",
+      "art": "08-cloud.jpg",
+      "alt": "奥特曼被弹飞进云里",
+      "text": "奥特曼“哎呀”一声，飞进云里。",
+      "size": 62
+    },
+    {
+      "layout": "standard",
+      "art": "09-catch.jpg",
+      "alt": "奶牛猫跳起来稳稳接住奥特曼",
+      "text": "奶牛猫“喵”地跳起来，接住了他！",
+      "size": 58
+    },
+    {
+      "layout": "standard",
+      "art": "10-yarn.jpg",
+      "alt": "奶牛猫抱着毛线球想一起玩",
+      "text": "原来，它只是想一起玩毛线球呀！",
+      "size": 60
+    },
+    {
+      "layout": "standard",
+      "art": "11-patrol.jpg",
+      "alt": "奥特曼和奶牛猫一起在屋顶巡逻",
+      "text": "那就——一起去巡逻吧！",
+      "size": 74
+    },
+    {
+      "layout": "back",
+      "art": "12-back.jpg",
+      "alt": "奥特曼大战奶牛猫封底"
+    }
+  ]
+}
