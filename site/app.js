@@ -200,9 +200,10 @@ function bookCard(book) {
   const actions = element('div', 'card-actions');
   const read = element('a', 'pill primary', '开始阅读');
   read.href = '/read/' + book.id;
-  const pdf = element('a', 'pill secondary', '下载 PDF');
+  const pdf = element('a', 'pill secondary');
   pdf.href = '/downloads/' + book.id;
-  pdf.prepend(icon('download'));
+  pdf.setAttribute('aria-label', '下载《' + book.title + '》PDF');
+  pdf.append(icon('download'), element('span', 'pdf-label', '下载 PDF'));
   actions.append(read, pdf, heartButton(book));
   info.append(heading, element('p', 'blurb', book.description ?? ''), details, actions);
   item.append(art, info);
@@ -218,7 +219,6 @@ function compactBookCard(book) {
   image.loading = 'lazy';
   art.append(image);
 
-  const info = element('div', 'card-info');
   const head = element('div', 'compact-head');
   const titleWrap = element('div', 'compact-title-wrap');
   const heading = element('h2');
@@ -231,7 +231,14 @@ function compactBookCard(book) {
   titleWrap.append(heading, tags);
   head.append(titleWrap, heartButton(book));
 
+  const body = element('div', 'compact-body');
   const blurb = element('p', 'blurb', book.description ?? '');
+  body.append(blurb);
+  if (book.readingTip) {
+    const tip = element('p', 'compact-tip');
+    tip.append(element('strong', '', '共读提示：'), book.readingTip);
+    body.append(tip);
+  }
 
   const foot = element('div', 'compact-foot');
   const specs = [
@@ -248,15 +255,9 @@ function compactBookCard(book) {
   pdf.prepend(icon('download'));
   actions.append(read, pdf);
   foot.append(meta, actions);
+  body.append(foot);
 
-  info.append(head, blurb);
-  if (book.readingTip) {
-    const tip = element('p', 'compact-tip');
-    tip.append(element('strong', '', '共读提示：'), book.readingTip);
-    info.append(tip);
-  }
-  info.append(foot);
-  item.append(art, info);
+  item.append(art, head, body);
   return item;
 }
 
