@@ -1,164 +1,170 @@
 :root {
-  color-scheme: light;
-  --paper: #faf9f5;
-  --ink: #242522;
-  --accent: #dc4e36;
-  --gutter: clamp(16px, 3vw, 54px);
-  --gap: clamp(16px, 3vh, 32px);
+  --gutter: clamp(16px, 4vw, 62px);
   --button: 48px;
-  font: 16px/1.4 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
-  background: var(--paper);
-  color: var(--ink);
+  --gap: clamp(14px, 2.8vh, 32px);
 }
-
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
 body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   height: 100vh;
   height: 100dvh;
-  margin: 0;
+  padding: env(safe-area-inset-top) max(var(--gutter), env(safe-area-inset-right))
+    max(var(--gap), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
 }
-
-a { color: inherit; text-decoration: none; }
-a:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-a, input { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-
-header, main {
-  padding-left: max(var(--gutter), env(safe-area-inset-left));
-  padding-right: max(var(--gutter), env(safe-area-inset-right));
-}
-
 header {
   display: grid;
   grid-template-columns: 1fr minmax(0, 2fr) 1fr;
   align-items: center;
   gap: 10px;
-  padding-top: calc(env(safe-area-inset-top) + 11px);
-  padding-bottom: 11px;
-  border-bottom: 1px solid #24252215;
+  padding-block: clamp(7px, 1.45vh, 14px);
 }
-
 h1 {
-  margin: 0;
-  font-size: clamp(1rem, 2vw, 1.2rem);
-  font-weight: 650;
+  font: 900 clamp(1.05rem, 2vw, 1.4rem)/1.5 var(--book-type);
   text-align: center;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-
-header a {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  gap: 8px;
-  min-height: 44px;
-  font-size: .9rem;
-  font-weight: 550;
-  white-space: nowrap;
-}
-header a:last-child { justify-self: end; }
-header svg { width: 19px; height: 19px; }
-
+.tools { display: flex; align-items: center; gap: 16px; justify-content: flex-end; }
+header .text-link { justify-self: start; white-space: nowrap; }
+header svg { width: 20px; height: 20px; }
+#fullscreen { margin-right: -10px; }
+#fullscreen svg:last-child, :fullscreen #fullscreen svg:first-child { display: none; }
+:fullscreen #fullscreen svg:last-child { display: block; }
 main {
-  container-type: size;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
   gap: var(--gap);
-  padding-top: var(--gap);
-  padding-bottom: max(var(--gap), env(safe-area-inset-bottom));
+  padding-top: 4px;
 }
-
+.stage {
+  container-type: size;
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
 .reader-page {
-  display: block;
-  max-width: 100%;
-  max-height: 72vh;
-  max-height: calc(100cqh - var(--gap) - var(--button));
-  width: auto;
-  height: auto;
-  border-radius: 2px 6px 6px 2px;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  object-fit: contain;
+  border-radius: 3px 8px 8px 3px;
   background: white;
-  box-shadow: 0 1px 3px #362a1914, 0 12px 36px #362a1910;
+  box-shadow: 0 1px 2px #51361736, 0 3px #fcfaf4, 0 4px 1px #3b27121a, 0 10px 40px #412e1617;
   touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
 }
-
-.load-error a { text-decoration: underline; text-underline-offset: 4px; }
+.load-error a { color: var(--active); text-decoration: underline; text-underline-offset: 4px; }
 .page-controls {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: min(100%, 430px);
-  gap: clamp(12px, 2.4vw, 24px);
+  width: min(100%, 450px);
+  gap: clamp(12px, 2.4vw, 25px);
 }
-
 .page-controls a {
   flex: 0 0 var(--button);
   height: var(--button);
   display: grid;
   place-items: center;
-  border: 1px solid #deddd6;
   border-radius: 50%;
-  background: white;
+  border: 1px solid #d9d8ce;
+  background: var(--paper);
 }
-.page-controls a[rel="next"][href] { color: white; border-color: var(--ink); background: var(--ink); }
+.page-controls a[rel="next"][href] { color: white; border-color: transparent; background: var(--accent); }
 .page-controls a[aria-disabled] { background: transparent; color: #b6b6af; }
 .page-controls a[href]:active { transform: scale(.96); }
-
-@media (hover: hover) {
-  header a:hover { color: #b03724; }
-  .page-controls a[href]:hover { border-color: var(--ink); }
-  .page-controls a[rel="next"][href]:hover { background: #40413c; }
-}
-
 output {
   white-space: nowrap;
   min-width: 6ch;
   text-align: center;
-  font-size: .9rem;
+  font-size: .9375rem;
   font-weight: 550;
   font-variant-numeric: tabular-nums;
 }
-
 #progress {
   appearance: none;
   flex: 1;
+  width: 0;
   min-width: 0;
   height: 44px;
   margin: 0;
   cursor: pointer;
-  background: linear-gradient(to right, var(--accent) var(--position), #dfddd6 var(--position))
+  background: linear-gradient(to right, var(--accent) var(--position), #dcdad2 var(--position))
     center / 100% 4px no-repeat;
 }
-
 #progress::-webkit-slider-thumb {
   appearance: none;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: var(--accent);
 }
 #progress::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border: 0;
+  width: 16px;
+  height: 16px;
+  border: none;
   border-radius: 50%;
   background: var(--accent);
 }
-
-@media (max-width: 540px) {
-  header { grid-template-columns: 78px minmax(0, 1fr) 78px; padding-block: calc(env(safe-area-inset-top) + 5px) 5px; }
-  header a { font-size: .8rem; gap: 5px; }
-  header svg { width: 17px; height: 17px; }
+@media (hover: hover) {
+  #fullscreen:hover { background: var(--rule); }
+  .page-controls a[href]:hover { border-color: var(--ink); }
+  .page-controls a[rel="next"][href]:hover { border-color: transparent; background: var(--active); }
 }
-
+@media (max-width: 700px) {
+  header { grid-template-columns: 84px minmax(0, 1fr) 84px; gap: 4px; }
+  .tools { gap: 2px; }
+  .tools a { width: 44px; }
+  .tools span { display: none; }
+  header .text-link { font-size: .89rem; gap: 6px; }
+  main { grid-template-rows: minmax(0, calc(100vw - var(--gutter) * 2)) auto; align-content: center; gap: clamp(22px, 5vh, 48px); }
+}
 @media (max-height: 540px) {
   :root { --button: 44px; --gap: 8px; }
-  header { padding-block: env(safe-area-inset-top) 0; }
+  header { padding-block: 0; }
+  main { grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; gap: var(--gap); }
+}
+@media (max-width: 370px) {
+  header { grid-template-columns: 44px minmax(0, 1fr) 80px; }
+  #back { width: 44px; margin-left: -10px; }
+  #back span { display: none; }
+  h1 { font-size: 1rem; }
+}
+
+/* In landscape, put the controls in the margins so the page can use the full height. */
+@media (max-height: 540px) and (min-width: 690px) and (min-aspect-ratio: 17/10) {
+  :root {
+    --side: calc((100vw - 100dvh) / 2);
+    --left: max(18px, env(safe-area-inset-left));
+    --right: max(18px, env(safe-area-inset-right));
+  }
+  body {
+    position: relative;
+    grid-template-rows: minmax(0, 1fr);
+    padding-top: max(10px, env(safe-area-inset-top));
+  }
+  header, .page-controls { display: contents; }
+  main { grid-template-rows: minmax(0, 1fr); padding-top: 0; }
+  #back, .tools, h1, .page-controls a, output, #progress { position: absolute; z-index: 1; }
+  #back, .tools { top: 10px; }
+  #back, h1 { left: var(--left); }
+  .tools { right: var(--right); gap: 4px; }
+  .tools span { display: none; }
+  .tools a { width: 44px; }
+  h1 {
+    bottom: max(25px, env(safe-area-inset-bottom));
+    width: calc(var(--side) - var(--left) - 12px);
+    font-size: 1rem;
+    text-align: left;
+  }
+  .page-controls a { width: var(--button); top: calc(50% - var(--button) / 2); }
+  [rel="prev"] { left: calc((var(--side) + var(--left) - var(--button)) / 2); }
+  [rel="next"] { right: calc((var(--side) + var(--right) - var(--button)) / 2); }
+  output, #progress { right: var(--right); width: calc(var(--side) - var(--right) - 14px); }
+  output { bottom: 56px; }
+  #progress { bottom: max(14px, env(safe-area-inset-bottom)); }
 }

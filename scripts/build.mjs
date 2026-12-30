@@ -58,6 +58,10 @@ const home = (await read('site/index.html')).replace('<!--catalog-->', () => cat
 const skillRoot = '.agents/skills/yudan-picture-book/';
 const pages = {
   '/': ['text/html; charset=utf-8', home],
+  '/fish.svg': ['image/svg+xml', await read('site/fish.svg')],
+  '/font.css': ['text/css; charset=utf-8', await read('site/font.css')],
+  '/OFL.txt': ['text/plain; charset=utf-8', await read('site/OFL.txt')],
+  '/base.css': ['text/css; charset=utf-8', await read('site/base.css')],
   '/styles.css': ['text/css; charset=utf-8', await read('site/styles.css')],
   '/app.js': ['text/javascript; charset=utf-8', await read('site/app.js')],
   '/reader.js': ['text/javascript; charset=utf-8', await read('site/reader.js')],

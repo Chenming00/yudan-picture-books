@@ -1,6 +1,7 @@
 dist/
 output/
 .build/
+.taste-skill/
 .env*
 .dev.vars*
 .cloudflare/

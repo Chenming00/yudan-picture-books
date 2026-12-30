@@ -1,18 +1,25 @@
-const { books, repository } = JSON.parse(document.querySelector('#catalog').textContent);
-const spotlight = document.querySelector('#spotlight');
-const library = document.querySelector('.library');
-const skillView = document.querySelector('#skill-view');
-const age = document.querySelector('#age');
-const category = document.querySelector('#category');
-const shelf = library.querySelector('.shelf');
-const preview = document.querySelector('.preview');
-const strip = preview.querySelector('.thumbnails');
-const search = document.querySelector('#search-panel');
+const $ = selector => document.querySelector(selector);
+const { books, repository } = JSON.parse($('#catalog').textContent);
+const spotlight = $('#spotlight');
+const library = $('#library');
+const shelf = $('.shelf');
+const age = $('#age');
+const category = $('#category');
+const preview = $('#preview');
+const strip = $('.thumbnails');
+const showPreview = $('#show-preview');
+const positions = $('.positions');
+const numbered = books.length > 6;
+const search = $('#search-panel');
 const query = search.querySelector('input');
+const menu = $('#menu-toggle');
 const favoriteKey = 'yudan.savedBooks';
+const layoutKey = 'yudan.shelfLayout';
+const home = '#home';
 let favorites = readFavorites();
 let featuredBook;
 let noticeTimer;
+let route;
 
 function element(tag, className = '', label = '') {
   const node = document.createElement(tag);
@@ -38,6 +45,26 @@ function bookImage(path, className, alt = '') {
   return picture;
 }
 
+function cover(book) {
+  const fallback = () => {
+    const placeholder = element('span', 'cover fallback');
+    placeholder.append(icon('book'), element('span', '', book.title));
+    return placeholder;
+  };
+  if (!book.coverKey) return fallback();
+  const image = bookImage('/covers/' + book.id, 'cover');
+  image.loading = 'lazy';
+  image.addEventListener('error', () => image.replaceWith(fallback()), { once: true });
+  return image;
+}
+
+function announce(message) {
+  const notice = $('.notice');
+  notice.textContent = message;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => { notice.textContent = ''; }, 2400);
+}
+
 function readFavorites() {
   try {
     const saved = JSON.parse(localStorage.getItem(favoriteKey));
@@ -47,25 +74,32 @@ function readFavorites() {
   }
 }
 
-function announce(message) {
-  const notice = document.querySelector('.notice');
-  notice.textContent = message;
-  clearTimeout(noticeTimer);
-  noticeTimer = setTimeout(() => { notice.textContent = ''; }, 2200);
-}
-
-function updateHeart(button, book) {
-  const saved = favorites.has(book.id);
-  button.setAttribute('aria-pressed', String(saved));
+function updateHeart(button) {
+  const saved = favorites.has(button.dataset.id);
+  button.setAttribute('aria-pressed', saved);
   button.title = saved ? '取消收藏' : '加入收藏';
 }
 
+function syncFavorites() {
+  document.querySelectorAll('.favorite').forEach(updateHeart);
+  if (route === '#favorites') {
+    const active = document.activeElement;
+    const index = [...shelf.querySelectorAll('.favorite')].indexOf(active);
+    renderLibrary();
+    if (index !== -1) {
+      const buttons = shelf.querySelectorAll('.favorite');
+      (buttons[index] || buttons[index - 1] || $('.empty :is(button, a):not([hidden])'))?.focus();
+    }
+  }
+}
+
 function heartButton(book) {
-  const button = element('button', 'round favorite');
+  const button = element('button', 'icon-button favorite');
   button.type = 'button';
+  button.dataset.id = book.id;
   button.setAttribute('aria-label', '收藏《' + book.title + '》');
   button.append(icon('heart'));
-  updateHeart(button, book);
+  updateHeart(button);
   button.addEventListener('click', () => {
     const saved = favorites.has(book.id);
     if (saved) favorites.delete(book.id);
@@ -76,8 +110,7 @@ function heartButton(book) {
     } catch {
       message = '浏览器无法保存更改，仅本次访问有效';
     }
-    updateHeart(button, book);
-    if (location.hash === '#favorites') renderLibrary();
+    syncFavorites();
     announce(message);
   });
   return button;
@@ -85,256 +118,236 @@ function heartButton(book) {
 
 function factsFor(book) {
   const items = [];
-  if (book.ageMonths != null) items.push(['smile', book.ageMonths + ' 月龄']);
+  if (book.ageMonths != null) items.push(['smile', book.ageMonths + ' 个月']);
   if (book.pageCount) items.push(['pages', book.pageCount + ' 页']);
   if (book.printSize) items.push(['ruler', book.printSize]);
   return items;
 }
 
-function cover(book) {
-  if (book.coverKey) return bookImage('/covers/' + book.id, 'cover');
-  return element('span', 'cover fallback', book.title);
-}
-
 function setArtwork(book) {
-  const hero = document.querySelector('.hero');
-  hero.querySelector('.panorama, .cover')?.remove();
-  hero.classList.remove('cover-mode');
-  function useCover() {
-    hero.classList.add('cover-mode');
-    hero.querySelector('.hero-content').append(cover(book));
-  }
-  if (!book.hasBanner) {
-    useCover();
-    return;
-  }
+  const art = $('.artwork');
+  const useCover = () => art.replaceChildren(cover(book));
+  if (!book.hasBanner) return useCover();
   const image = bookImage('/banners/' + book.id, 'panorama');
   image.fetchPriority = 'high';
   image.addEventListener('error', () => {
-    if (!image.isConnected) return;
-    image.remove();
-    useCover();
-  });
-  hero.prepend(image);
+    if (image.isConnected) useCover();
+  }, { once: true });
+  art.replaceChildren(image);
 }
 
 function renderFeature(book) {
-  if (featuredBook === book) {
-    updateHeart(spotlight.querySelector('.favorite'), book);
-    return;
+  if (featuredBook !== book) {
+    featuredBook = book;
+    setArtwork(book);
+    const heading = $('#book-title');
+    if (book.titleAccent && book.title.endsWith(book.titleAccent)) {
+      const first = book.title.slice(0, -book.titleAccent.length);
+      heading.replaceChildren(element('span', '', first), element('span', 'accent', book.titleAccent));
+    } else {
+      heading.textContent = book.title;
+    }
+    heading.classList.toggle('long', book.title.length > 8);
+    $('.story').textContent = book.description || '';
+    $('.facts').replaceChildren(...factsFor(book).map(([name, value]) => {
+      const fact = element('span');
+      fact.append(icon(name), value);
+      return fact;
+    }));
+    $('#start').href = '/read/' + book.id;
+    $('#download-file').href = '/downloads/' + book.id;
+    $('.ribbon').replaceChildren(heartButton(book));
+    $('.tip p').textContent = book.readingTip || '';
+    strip.replaceChildren();
   }
-  featuredBook = book;
-  setArtwork(book);
-  const heading = document.querySelector('#book-title');
-  heading.replaceChildren();
-  heading.setAttribute('aria-label', book.title);
-  if (book.titleAccent && book.title.endsWith(book.titleAccent)) {
-    heading.append(book.title.slice(0, -book.titleAccent.length), element('span', 'accent', book.titleAccent));
-  } else {
-    heading.textContent = book.title;
+  const canSwitch = route === home && books.length > 1;
+  $('.feature-tools').hidden = positions.hidden = !canSwitch;
+  if (canSwitch && numbered) {
+    positions.textContent = (books.indexOf(book) + 1) + ' / ' + books.length;
+  } else if (canSwitch) {
+    for (const button of positions.children) {
+      const current = button.dataset.id === book.id;
+      button.setAttribute('aria-current', current);
+      button.tabIndex = current ? 0 : -1;
+    }
   }
-  heading.classList.toggle('long', book.title.length > 7);
-  document.querySelector('.story').textContent = book.description ?? '';
-  const facts = document.querySelector('.facts');
-  facts.replaceChildren();
-  for (const [name, value] of factsFor(book)) {
-    const fact = element('span');
-    fact.append(icon(name), value);
-    facts.append(fact);
-  }
-  document.querySelector('#start').href = '/read/' + book.id;
-  document.querySelector('#download-file').href = '/downloads/' + book.id;
-  const actions = document.querySelector('.actions');
-  actions.querySelector('.favorite')?.remove();
-  actions.append(heartButton(book));
-  const tip = document.querySelector('.tip');
-  tip.querySelector('p').textContent = book.readingTip ?? '';
-  tip.hidden = !book.readingTip;
+  showPreview.hidden = !(book.pageCount > 2);
+  setPreview(route !== home || history.state?.preview);
+}
 
-  strip.replaceChildren();
-  preview.hidden = true;
-  if (book.pageCount > 2) {
-    preview.hidden = false;
+function setPreview(open) {
+  const book = featuredBook;
+  preview.hidden = !open || showPreview.hidden;
+  $('.tip').hidden = !book.readingTip || (route === home && !open && !showPreview.hidden);
+  if (route === home) showPreview.setAttribute('aria-expanded', !preview.hidden);
+  else showPreview.removeAttribute('aria-expanded');
+  showPreview.textContent = route === home && !preview.hidden ? '收起预览' : '内页预览';
+  if (preview.hidden) return;
+  if (!strip.childElementCount) {
     for (let page = 2; page < book.pageCount; page++) {
       const link = element('a', 'thumbnail');
+      link.id = 'preview-' + book.id + '-' + page;
       link.href = '/read/' + book.id + '?page=' + page;
       link.setAttribute('aria-label', '阅读第 ' + page + ' 页');
       const image = bookImage('/pages/' + book.id + '/' + page, 'paper');
       image.loading = 'lazy';
-      link.append(image);
+      image.addEventListener('error', () => image.replaceWith(element('span', 'paper fallback', '点击阅读')));
+      link.append(image, element('span', 'page-label', '第 ' + page + ' 页'));
       strip.append(link);
     }
-    strip.scrollTo({left: 0, behavior: 'instant'});
   }
+  strip.scrollTo({ left: history.state?.strip || 0, behavior: 'instant' });
+  updatePreview();
 }
 
 function updatePreview() {
+  if (preview.hidden) return;
   const end = strip.scrollWidth - strip.clientWidth;
-  preview.querySelector('.preview-tools').hidden = end <= 1;
-  preview.querySelector('.previous').disabled = strip.scrollLeft < 1;
-  preview.querySelector('.next').disabled = strip.scrollLeft >= end - 1;
+  $('.preview-tools').hidden = end <= 1;
+  $('.preview-tools .previous').disabled = strip.scrollLeft < 1;
+  $('.preview-tools .next').disabled = strip.scrollLeft >= end - 1;
 }
 
 function movePreview(direction) {
   if (strip.children.length < 2) return;
   const step = strip.children[1].offsetLeft - strip.children[0].offsetLeft;
-  const visible = Math.max(1, Math.round(strip.clientWidth / step));
-  strip.scrollBy({left: direction * visible * step});
+  const visible = 1 + Math.max(0, Math.floor((strip.clientWidth - strip.children[0].offsetWidth) / step));
+  strip.scrollBy({ left: direction * visible * step });
+}
+
+function changeBook(index) {
+  const book = books[(index + books.length) % books.length];
+  if (!book || book === featuredBook) return;
+  remember({ book: book.id, strip: 0 });
+  renderFeature(book);
 }
 
 function bookCard(book) {
   const item = element('article', 'card');
   const art = element('a', 'card-art');
+  art.id = 'cover-' + book.id;
   art.href = '#book/' + book.id;
   art.setAttribute('aria-label', '查看《' + book.title + '》');
-  const image = cover(book);
-  image.loading = 'lazy';
-  art.append(image);
+  art.append(cover(book));
+
   const info = element('div', 'card-info');
-  const heading = element('h2');
+  const heading = element('h3');
   const link = element('a', '', book.title);
+  link.id = 'title-' + book.id;
   link.href = art.href;
   heading.append(link);
-  const summary = [book.category, ...factsFor(book).map(([, value]) => value)].filter(Boolean);
-  const details = element('p', 'meta', summary.join(' · '));
+  const facts = factsFor(book);
+  const short = [book.ageMonths != null ? book.ageMonths + ' 个月' : '', book.category].filter(Boolean);
+  const meta = element('p', 'meta', short.join(' · '));
+  const specs = facts.filter(([name]) => name !== 'smile').map(([, value]) => value);
+  if (specs.length) {
+    meta.classList.toggle('has-summary', short.length > 0);
+    meta.append(element('span', 'specs', specs.join(' · ')));
+  }
   const actions = element('div', 'card-actions');
-  const read = element('a', 'pill primary', '开始阅读');
+  const read = element('a', 'text-link', '开始阅读');
+  read.id = 'read-' + book.id;
   read.href = '/read/' + book.id;
-  const pdf = element('a', 'pill secondary');
+  read.setAttribute('aria-label', '阅读《' + book.title + '》');
+  read.prepend(icon('book'));
+  const pdf = element('a', 'text-link', '下载 PDF');
   pdf.href = '/downloads/' + book.id;
   pdf.setAttribute('aria-label', '下载《' + book.title + '》PDF');
-  pdf.append(icon('download'), element('span', 'pdf-label', '下载 PDF'));
-  actions.append(read, pdf, heartButton(book));
-  info.append(heading, element('p', 'blurb', book.description ?? ''), details, actions);
+  pdf.prepend(icon('download'));
+  actions.append(read, pdf);
+  if (book.published) {
+    const date = element('time', 'published', book.published + ' 上架');
+    date.dateTime = book.published;
+    actions.append(date);
+  }
+  info.append(heading, heartButton(book), meta, element('p', 'blurb', book.description || ''), actions);
   item.append(art, info);
   return item;
 }
 
-function compactBookCard(book) {
-  const item = element('article', 'card compact');
-  const art = element('a', 'card-art');
-  art.href = '#book/' + book.id;
-  art.setAttribute('aria-label', '查看《' + book.title + '》');
-  const image = cover(book);
-  image.loading = 'lazy';
-  art.append(image);
-
-  const head = element('div', 'compact-head');
-  const titleWrap = element('div', 'compact-title-wrap');
-  const heading = element('h2');
-  const link = element('a', '', book.title);
-  link.href = art.href;
-  heading.append(link);
-  const tags = element('div', 'compact-tags');
-  if (book.category) tags.append(element('span', 'tag', book.category));
-  if (book.ageMonths != null) tags.append(element('span', 'tag accent-tag', book.ageMonths + ' 月龄'));
-  titleWrap.append(heading, tags);
-  head.append(titleWrap, heartButton(book));
-
-  const body = element('div', 'compact-body');
-  const blurb = element('p', 'blurb', book.description ?? '');
-  body.append(blurb);
-  if (book.readingTip) {
-    const tip = element('p', 'compact-tip');
-    tip.append(element('strong', '', '共读提示：'), book.readingTip);
-    body.append(tip);
-  }
-
-  const foot = element('div', 'compact-foot');
-  const specs = [
-    book.pageCount ? book.pageCount + ' 页' : '',
-    book.printSize ?? '',
-    book.published ?? '',
-  ].filter(Boolean);
-  const meta = element('p', 'meta', specs.join(' · '));
-  const actions = element('div', 'card-actions');
-  const read = element('a', 'pill primary', '开始阅读');
-  read.href = '/read/' + book.id;
-  const pdf = element('a', 'pill secondary', '下载 PDF');
-  pdf.href = '/downloads/' + book.id;
-  pdf.prepend(icon('download'));
-  actions.append(read, pdf);
-  foot.append(meta, actions);
-  body.append(foot);
-
-  item.append(art, head, body);
-  return item;
-}
-
 function renderLibrary() {
-  const savedOnly = location.hash === '#favorites';
+  const savedOnly = route === '#favorites';
   const matches = books.filter(book =>
     (!savedOnly || favorites.has(book.id)) &&
     (!age.value || String(book.ageMonths) === age.value) &&
     (!category.value || category.value === book.category)
   );
-  const title = savedOnly ? '我的收藏' : '全部绘本';
-  document.title = title + ' · 鱼蛋绘本馆';
-  document.querySelector('#library-title').textContent = title;
-  document.querySelector('#count').textContent = matches.length + ' 本';
-
-  const filtered = Boolean(age.value || category.value);
-  const fragments = [];
-  if (matches.length > 0) {
-    if (filtered) {
-      const list = element('div', 'shelf-compact');
-      list.append(...matches.map(compactBookCard));
-      fragments.push(list);
-    } else if (matches.length <= 2) {
-      const grid = element('div', 'shelf-featured');
-      grid.append(...matches.map(bookCard));
-      fragments.push(grid);
-    } else {
-      const grid = element('div', 'shelf-featured');
-      grid.append(...matches.slice(0, 2).map(bookCard));
-      const divider = element('h2', 'shelf-divider', '更多绘本');
-      const list = element('div', 'shelf-compact');
-      list.append(...matches.slice(2).map(compactBookCard));
-      fragments.push(grid, divider, list);
-    }
-  }
-  shelf.replaceChildren(...fragments);
-
-  const empty = library.querySelector('.empty');
+  const heading = element(route === home ? 'h2' : 'h1', '', savedOnly ? '我的收藏' : '全部绘本');
+  heading.id = 'library-title';
+  $('#library-title').replaceWith(heading);
+  $('#count').textContent = matches.length + ' 本';
+  shelf.replaceChildren(...matches.map(bookCard));
+  $('.filters').hidden = (months.length < 2 && themes.length < 2)
+    || (savedOnly && !matches.length && !age.value && !category.value);
+  $('.layout-tools').hidden = matches.length === 0;
+  const empty = $('.empty');
   empty.hidden = matches.length > 0;
-  empty.querySelector('p').textContent = filtered ? '没有符合条件的绘本，试试其他月龄或主题。'
-    : savedOnly ? '点一下绘本旁的爱心，就能在这里找到收藏的书。' : '第一本绘本还在创作中。';
-  empty.querySelector('a').hidden = !savedOnly || filtered;
+  if (!empty.hidden) {
+    const filtered = Boolean(age.value || category.value);
+    empty.querySelector('use').setAttribute('href', '#' + (filtered ? 'search' : savedOnly ? 'heart' : 'book'));
+    empty.querySelector('h3').textContent = filtered ? '没有符合条件的绘本' : savedOnly ? '还没有收藏绘本' : '绘本即将上架';
+    empty.querySelector('p').textContent = filtered ? '试试其他月龄或主题。' : savedOnly ? '点一下绘本旁的爱心，喜欢的书就会保存在这个浏览器里。' : '第一本绘本还在创作中。';
+    empty.querySelector('button').hidden = !filtered;
+    empty.querySelector('a').hidden = filtered || !savedOnly;
+  }
+}
+
+function setLayout(layout) {
+  shelf.dataset.layout = layout === 'list' ? 'list' : 'grid';
+  for (const button of document.querySelectorAll('.layout-tools button')) {
+    button.setAttribute('aria-pressed', button.dataset.layout === shelf.dataset.layout);
+  }
+}
+
+function remember(data) {
+  history.replaceState({ ...history.state, ...data }, '');
+}
+
+function snapshot() {
+  remember({
+    y: scrollY, focus: document.activeElement?.id, strip: strip.scrollLeft,
+    age: age.value, category: category.value,
+  });
 }
 
 function switchView() {
+  const state = history.state || {};
   const detail = books.find(book => location.hash === '#book/' + book.id);
-  const isSkill = location.hash === '#skill';
-  let section = '#home';
-  if (isSkill) section = '#skill';
-  else if (!books.length || detail || location.hash === '#library') section = '#library';
-  if (location.hash === '#favorites') section = '#favorites';
-  for (const link of document.querySelectorAll('.masthead nav a')) {
-    if (link.hash === section) link.setAttribute('aria-current', 'page');
+  const known = ['#library', '#favorites', '#skill'].includes(location.hash);
+  route = detail || known ? location.hash : books.length ? home : '#library';
+  const active = detail ? (state.from === '#favorites' ? '#favorites' : '#library') : route;
+  for (const link of document.querySelectorAll('#site-nav a')) {
+    if (link.hash === active) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  skillView.hidden = !isSkill;
-  spotlight.hidden = isSkill || (section !== '#home' && !detail);
-  library.hidden = isSkill || !spotlight.hidden;
-  if (isSkill) {
-    document.title = '创作 Skill · 鱼蛋绘本馆';
-  } else if (spotlight.hidden) {
-    age.value = '';
-    category.value = '';
-    renderLibrary();
-  } else {
-    document.title = detail ? detail.title + ' · 鱼蛋绘本馆' : '鱼蛋绘本馆';
-    document.querySelector('.kicker').hidden = Boolean(detail);
-    renderFeature(detail ?? books[0]);
-    updatePreview();
+  $('#skill').hidden = route !== '#skill';
+  spotlight.hidden = route !== home && !detail;
+  library.hidden = Boolean(detail) || route === '#skill';
+  library.classList.toggle('standalone', spotlight.hidden);
+  if (!spotlight.hidden) {
+    const back = $('.return');
+    back.hidden = !detail;
+    back.href = state.from || '#library';
+    back.querySelector('span').textContent = back.hash === home ? '返回首页' : $('#site-nav a[href="' + back.hash + '"]').textContent;
+    renderFeature(detail || books.find(b => b.id === state.book) || books[0]);
   }
+  if (!library.hidden) {
+    age.value = state.age || '';
+    category.value = state.category || '';
+    renderLibrary();
+  }
+  if (route === '#skill') renderExample();
+  const title = detail?.title || (route !== home && $('#site-nav [aria-current]')?.textContent);
+  document.title = title ? title + ' · 鱼蛋绘本馆' : '鱼蛋绘本馆';
+  window.scrollTo(0, state.y || 0);
+  if (state.focus) document.getElementById(state.focus)?.focus({ preventScroll: true });
 }
 
 function searchBooks() {
   const term = query.value.toLowerCase().replace(/\s/g, '');
-  const month = term.match(/^(\d+)(?:个月大?|月龄|月)?$/);
+  const ageQuery = term.match(/^(\d+)(个月大?|月龄|月|岁)?$/);
   const results = books.filter(book => {
-    if (month && book.ageMonths === Number(month[1])) return true;
+    if (ageQuery && book.ageMonths === Number(ageQuery[1]) * (ageQuery[2] === '岁' ? 12 : 1)) return true;
     return [book.title, book.category, book.description].some(value =>
       value?.toLowerCase().replace(/\s/g, '').includes(term));
   });
@@ -342,88 +355,214 @@ function searchBooks() {
     const link = element('a', 'result');
     link.href = '#book/' + book.id;
     const label = element('div');
-    label.append(element('strong', '', book.title),
-      element('span', 'meta', factsFor(book).map(([, value]) => value).join(' · ')));
-    link.append(cover(book), label, icon('arrow'));
+    const meta = [book.category, ...factsFor(book).map(([, value]) => value)].filter(Boolean);
+    label.append(element('strong', '', book.title), element('span', 'meta', meta.join(' · ')));
+    link.append(cover(book), label, icon('chevron'));
     return link;
   });
   if (!items.length) items.push(element('p', 'no-result', '没有找到绘本，试试其他书名或月龄。'));
-  search.querySelector('.results').replaceChildren(...items);
+  $('.results').replaceChildren(...items);
+  $('.results').scrollTop = 0;
+}
+
+function setMenu(open) {
+  menu.setAttribute('aria-expanded', open);
+  menu.querySelector('use').setAttribute('href', open ? '#close' : '#menu');
 }
 
 function openSearch() {
+  setMenu(false);
   query.value = '';
   searchBooks();
   search.showModal();
   query.focus();
 }
 
-if (repository) {
-  const source = document.querySelector('#source');
-  source.href = repository;
-  source.hidden = false;
-  const skillGithub = document.querySelector('#skill-github');
-  skillGithub.href = repository + '/tree/main/.agents/skills/yudan-picture-book';
-  skillGithub.hidden = false;
+function renderExample() {
+  const example = $('.skill-example');
+  const book = books.find(b => b.id === 'little-whale-and-the-splash');
+  if (!book || !example.hidden) return;
+  example.href = '#book/' + book.id;
+  example.setAttribute('aria-label', '查看示例《' + book.title + '》');
+  example.append(cover(book));
+  example.hidden = false;
 }
-document.querySelector('#copy-skill-cmd')?.addEventListener('click', async () => {
-  const cmd = document.querySelector('.skill-cmd code').textContent;
+
+if (repository) {
+  $('#source').href = repository;
+  $('#source').hidden = false;
+  $('#skill-github').href = repository + '/tree/main/.agents/skills/yudan-picture-book';
+  $('#skill-github').hidden = false;
+}
+$('#copy-skill-cmd').addEventListener('click', async () => {
+  const cmd = $('.skill-cmd code');
   try {
-    await navigator.clipboard.writeText(cmd);
+    await navigator.clipboard.writeText(cmd.textContent);
     announce('已复制安装命令');
   } catch {
-    announce('请手动选中命令复制');
+    getSelection().selectAllChildren(cmd);
+    announce('请手动复制已选中的命令');
   }
 });
-const skillDoc = document.querySelector('#skill-doc');
-skillDoc?.addEventListener('toggle', async () => {
-  if (!skillDoc.open || skillDoc.dataset.loaded) return;
-  const code = skillDoc.querySelector('pre code');
+$('#skill-doc').addEventListener('toggle', async ({ currentTarget: doc }) => {
+  if (!doc.open || doc.dataset.loaded) return;
+  const code = doc.querySelector('pre code');
   try {
     const res = await fetch('/skill/SKILL.md');
     if (!res.ok) throw new Error();
     code.textContent = await res.text();
-    skillDoc.dataset.loaded = '1';
+    doc.dataset.loaded = '1';
   } catch {
-    code.textContent = '加载失败，请点击上方按钮下载 SKILL.md 查看。';
+    code.textContent = '加载失败，请点击上方链接下载 SKILL.md。';
   }
 });
+
 const months = [...new Set(books.map(book => book.ageMonths).filter(n => n != null))];
 const themes = [...new Set(books.map(book => book.category).filter(Boolean))];
-for (const n of months.sort((a, b) => a - b)) age.add(new Option(n + ' 月龄', String(n)));
+for (const n of months.sort((a, b) => a - b)) age.add(new Option(n + ' 个月', String(n)));
 for (const theme of themes) category.add(new Option(theme, theme));
-age.hidden = months.length < 2;
-category.hidden = themes.length < 2;
-age.addEventListener('change', renderLibrary);
-category.addEventListener('change', renderLibrary);
-document.querySelector('.search-toggle').addEventListener('click', openSearch);
-query.addEventListener('input', searchBooks);
-query.addEventListener('keydown', event => {
-  if (event.key === 'Enter' && !event.isComposing) search.querySelector('.result')?.click();
+age.parentElement.hidden = months.length < 2;
+category.parentElement.hidden = themes.length < 2;
+function applyFilters() {
+  remember({ age: age.value, category: category.value });
+  renderLibrary();
+}
+age.addEventListener('change', applyFilters);
+category.addEventListener('change', applyFilters);
+$('.empty button').addEventListener('click', () => {
+  age.value = category.value = '';
+  applyFilters();
+  (age.parentElement.hidden ? category : age).focus();
 });
-search.querySelector('button').addEventListener('click', () => search.close());
+
+let layout = 'grid';
+try { layout = localStorage.getItem(layoutKey); } catch { /* Use the default layout. */ }
+setLayout(layout);
+for (const button of document.querySelectorAll('.layout-tools button')) {
+  button.addEventListener('click', () => {
+    setLayout(button.dataset.layout);
+    try { localStorage.setItem(layoutKey, shelf.dataset.layout); } catch { /* Keep this view in memory. */ }
+  });
+}
+
+menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
+document.addEventListener('focusin', event => {
+  if (!event.target.closest('#menu-toggle, #site-nav')) setMenu(false);
+});
+$('.search-toggle').addEventListener('click', openSearch);
+query.addEventListener('input', searchBooks);
+search.addEventListener('keydown', event => {
+  if (event.isComposing) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    search.close();
+    return;
+  }
+  const current = event.target.closest('.result');
+  if (event.key === 'Enter' && event.target === query) $('.result')?.click();
+  if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+  const target = event.key === 'ArrowDown' ? current ? current.nextElementSibling : $('.result')
+    : current ? current.previousElementSibling || query : $('.result:last-child');
+  if (target) {
+    event.preventDefault();
+    target.focus();
+  }
+});
+$('.search-line button').addEventListener('click', () => search.close());
 search.addEventListener('click', event => {
-  if (event.target === search || event.target.closest('.result')) search.close();
+  if (event.target === search) search.close();
 });
 document.addEventListener('keydown', event => {
-  if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey && !search.open) {
+  if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing || search.open) return;
+  if (event.key === '/' && !event.target.matches('input, textarea, select')) {
     event.preventDefault();
     openSearch();
   }
+  if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+    setMenu(false);
+    menu.focus();
+  }
+  if (event.target.closest('.feature-tools, .positions') && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+    event.preventDefault();
+    changeBook(books.indexOf(featuredBook) + (event.key === 'ArrowRight' ? 1 : -1));
+    if (positions.contains(event.target)) $('.positions [aria-current="true"]').focus();
+  }
 });
-preview.querySelector('.previous').addEventListener('click', () => movePreview(-1));
-preview.querySelector('.next').addEventListener('click', () => movePreview(1));
+
+if (!numbered) books.forEach((book, index) => {
+  const button = element('button');
+  button.type = 'button';
+  button.dataset.id = book.id;
+  button.setAttribute('aria-label', '推荐《' + book.title + '》');
+  button.title = book.title;
+  button.addEventListener('click', () => changeBook(index));
+  positions.append(button);
+});
+$('.feature-tools .previous').addEventListener('click', () => changeBook(books.indexOf(featuredBook) - 1));
+$('.feature-tools .next').addEventListener('click', () => changeBook(books.indexOf(featuredBook) + 1));
+let swipe;
+const art = $('.artwork');
+art.addEventListener('pointerdown', event => {
+  swipe = event.isPrimary && event.pointerType === 'touch' && route === home ? event : null;
+});
+art.addEventListener('pointercancel', () => { swipe = null; });
+art.addEventListener('pointerup', event => {
+  if (swipe?.pointerId !== event.pointerId) return;
+  const dx = event.clientX - swipe.clientX;
+  const dy = event.clientY - swipe.clientY;
+  swipe = null;
+  if (Math.abs(dx) > Math.max(44, Math.abs(dy) * 1.5)) {
+    changeBook(books.indexOf(featuredBook) + (dx < 0 ? 1 : -1));
+  }
+});
+
+showPreview.addEventListener('click', () => {
+  const open = route !== home || preview.hidden;
+  remember({ preview: open, strip: strip.scrollLeft });
+  setPreview(open);
+  if (open) {
+    $('#preview-title').focus({ preventScroll: true });
+    preview.scrollIntoView({ block: 'nearest' });
+  }
+});
+$('.preview-tools .previous').addEventListener('click', () => movePreview(-1));
+$('.preview-tools .next').addEventListener('click', () => movePreview(1));
 strip.addEventListener('scroll', updatePreview, { passive: true });
 new ResizeObserver(updatePreview).observe(strip);
-window.addEventListener('hashchange', () => {
+
+history.scrollRestoration = 'manual';
+document.addEventListener('click', event => {
+  if (!event.target.closest('#menu-toggle')) setMenu(false);
+  const link = event.target.closest('a');
+  if (!link || event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (link.origin !== location.origin) return;
+  if (link.pathname.startsWith('/read/')) snapshot();
+  if (!link.hash || link.pathname !== location.pathname) return;
+  event.preventDefault();
+  if (search.open) search.close();
+  if (link.matches('.return') && history.state?.from) {
+    history.back();
+    return;
+  }
+  if (link.hash !== route) {
+    snapshot();
+    const from = link.hash.startsWith('#book/') && [home, '#library', '#favorites', '#skill'].includes(route) ? route : null;
+    history.pushState({ from }, '', link.hash);
+    switchView();
+  } else {
+    window.scrollTo(0, 0);
+  }
+  $('main').focus({ preventScroll: true });
+});
+window.addEventListener('popstate', () => {
+  if (search.open) search.close();
+  setMenu(false);
   switchView();
-  window.scrollTo(0, 0);
 });
 window.addEventListener('storage', event => {
   if (event.key === favoriteKey || event.key === null) {
     favorites = readFavorites();
-    if (library.hidden) updateHeart(spotlight.querySelector('.favorite'), featuredBook);
-    else renderLibrary();
+    syncFavorites();
   }
 });
 switchView();

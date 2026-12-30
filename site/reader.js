@@ -9,6 +9,34 @@ const next = document.querySelector('[rel="next"]');
 const total = descriptions.length;
 let current = Number(progress.defaultValue);
 
+// A direct link still leads back to the shelf. From a book page, preserve its filters and position.
+const back = document.querySelector('#back');
+const referrer = document.referrer && new URL(document.referrer);
+if (referrer?.origin === location.origin && referrer.pathname === '/' && history.length > 1) {
+  back.querySelector('span').textContent = '返回';
+  back.setAttribute('aria-label', '返回选书页');
+  back.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    history.back();
+  });
+}
+
+const fullscreen = document.querySelector('#fullscreen');
+fullscreen.hidden = !document.fullscreenEnabled;
+fullscreen.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    fullscreen.hidden = true;
+  }
+});
+document.addEventListener('fullscreenchange', () => {
+  fullscreen.title = document.fullscreenElement ? '退出全屏' : '全屏阅读';
+  fullscreen.setAttribute('aria-label', fullscreen.title);
+});
+
 function updateProgress() {
   progress.valueAsNumber = current;
   progress.setAttribute('aria-valuetext', '第 ' + current + ' 页，共 ' + total + ' 页');
@@ -75,8 +103,9 @@ for (const link of [previous, next]) {
 document.addEventListener('keydown', event => {
   if (event.target === progress || event.defaultPrevented || event.altKey || event.ctrlKey ||
       event.metaKey || event.shiftKey) return;
-  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
   event.preventDefault();
+  if (event.key === 'Home' || event.key === 'End') return turn(event.key === 'Home' ? 1 : total);
   turn(current + (event.key === 'ArrowLeft' ? -1 : 1));
 });
 
